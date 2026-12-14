@@ -1,0 +1,305 @@
+import { ex, h, list, p, q, table, tip, warn, type Lesson } from "./types";
+
+// Грамматика: отрицание, относительные местоимения, безличное se и пассив,
+// порядок слов и место местоимений, деепричастие и причастие.
+
+export const NEGATIE: Lesson = {
+  slug: "negatia",
+  title: "Отрицание: nu, nimic, niciodată",
+  ro: "Negația",
+  category: "grammar",
+  summary: "Двойное отрицание, niciun и nicio, nu mai, încă nu, nici eu, nu… decât.",
+  blocks: [
+    p("Базовое отрицание — `nu` перед глаголом и перед безударными местоимениями: `Nu știu.`, `Nu-l văd.`, `Nu mi-a spus.`"),
+    h("Двойное отрицание"),
+    p("Как и в русском, отрицательные слова требуют `nu` при глаголе: «никто не пришёл» — `nimeni nu a venit`."),
+    table(
+      ["Слово", "Пример", "Перевод"],
+      [
+        ["`nimeni`", "`Nu a venit nimeni.` / `Nimeni nu a venit.`", "Никто не пришёл."],
+        ["`nimic`", "`Nu vreau nimic.`", "Я ничего не хочу."],
+        ["`niciodată`", "`Nu am fost niciodată la Paris.`", "Я никогда не был в Париже."],
+        ["`nicăieri`", "`Nu merg nicăieri.`", "Я никуда не иду."],
+        ["`niciun` / `nicio`", "`Nu am nicio idee.`", "Понятия не имею."],
+        ["`nici… nici`", "`Nu beau nici cafea, nici ceai.`", "Я не пью ни кофе, ни чая."],
+      ],
+    ),
+    warn("`niciun` и `nicio` пишутся слитно. `niciun` — для мужского и среднего рода, `nicio` — для женского: `niciun om`, `nicio problemă`."),
+    h("nu mai, încă nu, nici eu"),
+    table(
+      ["Конструкция", "Значение", "Пример"],
+      [
+        ["`nu mai`", "больше не", "`Nu mai fumez.` — Я больше не курю."],
+        ["`încă nu`", "ещё не", "`Încă nu am mâncat.` — Я ещё не ел."],
+        ["`nici eu`", "я тоже нет", "`— Nu știu. — Nici eu.`"],
+        ["`nu… decât`", "только", "`Nu am decât zece lei.` — У меня только десять леев."],
+        ["`deloc`", "совсем не", "`Nu mi-e frig deloc.` — Мне совсем не холодно."],
+      ],
+    ),
+    tip("«Я тоже» в утверждении — `și eu`, в отрицании — `nici eu`. С «нравится» — дательный падеж: `și mie`, `nici mie`."),
+    h("Отрицание с местоимениями и в прошедшем"),
+    ex(
+      ["Nu-l cunosc.", "Я его не знаю."],
+      ["N-am văzut.", "Я не видел."],
+      ["Nu ne-a spus nimic.", "Он нам ничего не сказал."],
+      ["Nu te grăbi!", "Не торопись!"],
+    ),
+  ],
+  quiz: [
+    q("«Никто не знает»:", ["Nimeni știe.", "Nimeni nu știe.", "Nu nimeni știe."], 1),
+    q("«Я больше не курю»:", ["Nu mai fumez.", "Mai nu fumez.", "Nu fumez mai."], 0),
+    q("Как пишется «понятия не имею»?", ["nu am nici o idee", "nu am nicio idee"], 1),
+    q("«— Мне не нравится. — Мне тоже»:", ["Nici eu.", "Nici mie.", "Și mie."], 1),
+    q("«У меня только 5 леев»:", ["Am decât 5 lei.", "Nu am decât 5 lei."], 1),
+  ],
+};
+
+export const RELATIVE: Lesson = {
+  slug: "pronume-relative",
+  title: "«Который»: care, pe care, căruia",
+  ro: "Pronumele relative",
+  category: "grammar",
+  summary: "care, pe care с повтором местоимения, căruia и al cărui, а также ce, cine, unde в роли «который».",
+  blocks: [
+    p("`care` — «который». По роду он не меняется (`omul care…`, `femeia care…`), но меняется в зависимости от роли в предложении."),
+    table(
+      ["Роль", "Форма", "Пример"],
+      [
+        ["подлежащее", "`care`", "`Omul care vorbește e profesor.` — Человек, который говорит, — учитель."],
+        ["прямое дополнение", "`pe care` + местоимение", "`Cartea pe care am citit-o e bună.` — Книга, которую я прочитал, хорошая."],
+        ["с предлогом", "`cu care`, `despre care`, `în care`", "`orașul în care locuiesc` — город, в котором я живу"],
+        ["дательный", "`căruia` (м.), `căreia` (ж.), `cărora` (мн.)", "`omul căruia i-am dat cartea` — человек, которому я дал книгу"],
+        ["«чей»", "`al cărui`, `a cărei`, `ai căror`…", "`prietenul al cărui frate…` — друг, чей брат…"],
+      ],
+    ),
+    warn("С `pe care` норма требует **повторить дополнение местоимением**: `cartea pe care am citit-o`, `omul pe care l-am văzut`, `filmele pe care le-am văzut`."),
+    h("Al cărui: как согласовать"),
+    p("Артикль (`al / a / ai / ale`) согласуется с тем, **чем владеют**, а `cărui / cărei / căror` — с **владельцем**."),
+    ex(
+      ["vecinul al cărui câine latră", "сосед, чья собака лает"],
+      ["vecina a cărei mașină e nouă", "соседка, чья машина новая"],
+      ["copiii ai căror părinți lucrează", "дети, чьи родители работают"],
+    ),
+    tip("В разговоре `al cărui` часто обходят: `vecinul care are un câine` — сосед, у которого есть собака."),
+    h("ce, cine, unde"),
+    list(
+      "`ce` — «то, что»: `Fă ce vrei.` — Делай что хочешь.",
+      "`cine` — «тот, кто»: `Cine se scoală de dimineață departe ajunge.` — Кто рано встаёт, тот далеко пойдёт.",
+      "`unde`, `când` — «где», «когда»: `casa unde m-am născut` — дом, где я родился.",
+    ),
+  ],
+  quiz: [
+    q("«девушка, которая поёт»:", ["fata care cântă", "fata pe care cântă", "fata căreia cântă"], 0),
+    q("«фильм, который я посмотрел»:", ["filmul care am văzut", "filmul pe care l-am văzut", "filmul pe care am văzut-l"], 1),
+    q("«человек, которому я позвонил»:", ["omul care am telefonat", "omul căruia i-am telefonat", "omul pe care i-am telefonat"], 1),
+    q("«город, в котором я живу»:", ["orașul care locuiesc", "orașul în care locuiesc", "orașul pe care locuiesc"], 1),
+    q("«соседка, чья машина новая»:", ["vecina al cărui mașină", "vecina a cărei mașină", "vecina a cărui mașină"], 1),
+  ],
+};
+
+export const PASIV: Lesson = {
+  slug: "se-impersonal-si-pasiv",
+  title: "Безличное se и пассив",
+  ro: "«Se» impersonal și diateza pasivă",
+  category: "grammar",
+  summary: "«Как это пишется?», «продаётся», «говорят, что…» и пассив a fi + причастие.",
+  blocks: [
+    p("Русские «говорят, что…», «здесь продаётся», «как это пишется?» по-румынски строятся с `se`."),
+    h("Безличное se"),
+    ex(
+      ["Cum se spune «спасибо» în română?", "Как сказать «спасибо» по-румынски?"],
+      ["Cum se scrie?", "Как это пишется?"],
+      ["Aici se vorbește românește.", "Здесь говорят по-румынски."],
+      ["Se spune că va ploua.", "Говорят, что будет дождь."],
+      ["Nu se fumează.", "Здесь не курят."],
+      ["Se vinde.", "Продаётся."],
+      ["Se caută ospătar.", "Требуется официант."],
+    ),
+    p("Глагол согласуется с предметом: `Se vinde o casă.` — `Se vând case.`; `Se caută ospătari.`"),
+    h("Пассив: a fi + причастие"),
+    p("Пассив строится как `a fi` + причастие. Причастие согласуется, как прилагательное. Кем сделано — через `de` или `de către`."),
+    ex(
+      ["Podul a fost construit în 1900.", "Мост был построен в 1900 году."],
+      ["Poezia a fost scrisă de Eminescu.", "Стихотворение написано Эминеску."],
+      ["Magazinul este închis.", "Магазин закрыт."],
+      ["Scrisorile au fost trimise ieri.", "Письма были отправлены вчера."],
+    ),
+    table(
+      ["Род и число", "Причастие"],
+      [
+        ["м.р. ед.ч.", "`construit`"],
+        ["ж.р. ед.ч.", "`construită`"],
+        ["м.р. мн.ч.", "`construiți`"],
+        ["ж.р. и ср.р. мн.ч.", "`construite`"],
+      ],
+    ),
+    tip("В разговоре пассив встречается реже, чем в русском: «здесь продаётся» — `se vinde`, а не `este vândut`. Пассив с `a fi` типичен для новостей и официальных текстов."),
+    h("Se с дательным"),
+    ex(
+      ["Mi se pare că…", "Мне кажется, что…"],
+      ["Mi s-a întâmplat ceva.", "Со мной кое-что случилось."],
+      ["Mi se face foame.", "Я начинаю хотеть есть."],
+      ["Ți s-a spus?", "Тебе сказали?"],
+    ),
+  ],
+  quiz: [
+    q("«Как это пишется?»:", ["Cum se scrie?", "Cum scrie?", "Cum este scris?"], 0),
+    q("«Продаются квартиры»:", ["Se vinde apartamente.", "Se vând apartamente."], 1),
+    q("«Церковь была построена…» (`biserică`, ж.р.):", ["Biserica a fost construit…", "Biserica a fost construită…"], 1),
+    q("«Мне кажется»:", ["Mă pare.", "Mi se pare.", "Îmi pare."], 1, "`Îmi pare rău` — «мне жаль», а «мне кажется» — `mi se pare`."),
+    q("«Здесь не курят»:", ["Aici nu se fumează.", "Aici nu fumează.", "Aici se nu fumează."], 0),
+  ],
+};
+
+export const ORDINE: Lesson = {
+  slug: "ordinea-cuvintelor",
+  title: "Порядок слов, вопросы и место местоимений",
+  ro: "Ordinea cuvintelor",
+  category: "grammar",
+  summary: "Как задать вопрос, куда ставить îl, mi, le, удвоение дополнения (pe Ana o cunosc) и место прилагательного.",
+  blocks: [
+    h("Вопросы"),
+    p("Вопрос «да или нет» строится только интонацией, особых слов не нужно: `Vii mâine?` — Ты придёшь завтра?"),
+    ex(
+      ["Ești acasă?", "Ты дома?"],
+      ["Ai mâncat?", "Ты поел?"],
+      ["Vorbiți engleză?", "Вы говорите по-английски?"],
+      ["Unde locuiești?", "Где ты живёшь?"],
+      ["Ce ai cumpărat?", "Что ты купил?"],
+    ),
+    warn("После вопросительного слова подлежащее обычно ставится **после** глагола: `Unde lucrează Ana?`, а не `Unde Ana lucrează?`"),
+    h("Место безударных местоимений"),
+    p("Безударные местоимения (`mă, te, îl, o, ne, vă, îi, le`; `îmi, îți, îi…`) обычно стоят **перед** глаголом и после `nu`."),
+    table(
+      ["Конструкция", "Пример"],
+      [
+        ["настоящее время", "`Îl văd.` — `Nu-l văd.`"],
+        ["прошедшее время", "`L-am văzut.` — `Nu l-am văzut.`"],
+        ["два местоимения: сначала дательное", "`Mi l-a dat.` — Он мне его дал."],
+        ["`o` в прошедшем — после причастия", "`Am văzut-o.` — Я её видел."],
+        ["повелительное «делай!» — после глагола", "`Dă-mi!`, `Spune-mi!`, `Ajută-mă!`"],
+        ["«не делай!» — перед", "`Nu-mi spune!`, `Nu mă ajuta!`"],
+        ["с конъюнктивом", "`Vreau să-l văd.` — Хочу его увидеть."],
+      ],
+    ),
+    h("Удвоение дополнения"),
+    p("Если прямое дополнение — человек с `pe`, его **дублируют** местоимением:"),
+    ex(
+      ["Pe Ana o cunosc.", "Ану я знаю."],
+      ["O cunosc pe Ana.", "Я знаю Ану."],
+      ["L-am văzut pe Mihai ieri.", "Я вчера видел Михая."],
+      ["Le-am dat florile fetelor.", "Я отдал цветы девушкам."],
+    ),
+    tip("Дательное дополнение тоже обычно удваивают: `I-am spus lui Andrei.` — Я сказал Андрею."),
+    h("Прилагательное после существительного"),
+    p("Обычно прилагательное стоит после существительного: `o casă mare`, `un film bun`. Перед ним — для эмоции или в устойчивых сочетаниях: `o mare problemă` (большая проблема), `un bun prieten` (хороший друг)."),
+  ],
+  quiz: [
+    q("«Ты дома?»:", ["Ești acasă?", "Este tu acasă?", "Tu ești acasă ce?"], 0),
+    q("«Я его не видел»:", ["Nu l-am văzut.", "Nu am l-văzut.", "L-nu am văzut."], 0),
+    q("«Я её видел»:", ["Am o văzut.", "Am văzut-o.", "O-am văzut."], 1),
+    q("«Скажи мне!»:", ["Spune-mi!", "Mi spune!", "Îmi spune!"], 0),
+    q("«Я знаю Ану»:", ["Cunosc Ana.", "O cunosc pe Ana.", "Cunosc pe Ana."], 1),
+  ],
+};
+
+export const GERUNZIU: Lesson = {
+  slug: "gerunziul-si-participiul",
+  title: "Деепричастие и причастие",
+  ro: "Gerunziul și participiul",
+  category: "grammar",
+  summary: "mergând, citind; причастие как прилагательное (ușa deschisă) и конструкция de + причастие (am multe de făcut).",
+  blocks: [
+    h("Gerunziu: -ând / -ind"),
+    p("Румынский gerunziu соответствует русскому деепричастию («делая»). Он не изменяется."),
+    table(
+      ["Группа", "Образование", "Пример"],
+      [
+        ["I", "основа + `-ând`", "`a lucra` → `lucrând`, `a cânta` → `cântând`"],
+        ["II, III", "основа + `-ând`", "`a vedea` → `văzând`, `a face` → `făcând`, `a merge` → `mergând`"],
+        ["IV", "основа + `-ind`", "`a dormi` → `dormind`, `a citi` → `citind`, `a veni` → `venind`"],
+      ],
+    ),
+    p("Запомните особые формы: `a fi` → `fiind`, `a avea` → `având`, `a da` → `dând`, `a lua` → `luând`, `a bea` → `bând`, `a scrie` → `scriind`, `a ști` → `știind`."),
+    ex(
+      ["Mergând pe stradă, l-am văzut pe Ion.", "Идя по улице, я увидел Иона."],
+      ["Am învățat româna ascultând muzică.", "Я выучил румынский, слушая музыку."],
+      ["Fiind obosit, s-a culcat devreme.", "Устав, он рано лёг спать."],
+    ),
+    warn("Местоимения ставятся после gerunziu через дефис, а к основе добавляется `-u`: `văzându-l` — увидев его, `spunându-mi` — сказав мне, `uitându-se` — глядя."),
+    tip("Русское причастие «делающий» обычно передают через `care`: «читающий человек» — `omul care citește`."),
+    h("Причастие как прилагательное"),
+    p("Причастие — та же форма, что в perfect compus (`deschis`, `făcut`, `obosit`). В роли прилагательного оно согласуется в роде и числе:"),
+    table(
+      ["м.р. ед.ч.", "ж.р. ед.ч.", "м.р. мн.ч.", "ж.р. и ср.р. мн.ч."],
+      [
+        ["`deschis`", "`deschisă`", "`deschiși`", "`deschise`"],
+        ["`obosit`", "`obosită`", "`obosiți`", "`obosite`"],
+        ["`făcut`", "`făcută`", "`făcuți`", "`făcute`"],
+      ],
+    ),
+    ex(
+      ["ușa deschisă", "открытая дверь"],
+      ["un om obosit", "уставший человек"],
+      ["mâncare făcută în casă", "домашняя еда"],
+      ["Magazinul e închis.", "Магазин закрыт."],
+      ["cărți citite", "прочитанные книги"],
+    ),
+    h("de + причастие"),
+    p("`de` + причастие значит «для чего-то» или «что нужно сделать»:"),
+    ex(
+      ["mașină de spălat", "стиральная машина"],
+      ["apă de băut", "питьевая вода"],
+      ["Am multe de făcut.", "У меня много дел."],
+      ["E greu de spus.", "Трудно сказать."],
+    ),
+  ],
+  quiz: [
+    q("Gerunziu от `a citi`:", ["citând", "citind", "citit"], 1),
+    q("Gerunziu от `a fi`:", ["fiind", "fiând", "fost"], 0),
+    q("«открытое окно» (`fereastră`, ж.р.):", ["fereastra deschis", "fereastra deschisă", "fereastra deschizând"], 1),
+    q("«У меня много дел»:", ["Am multe de făcut.", "Am multe făcând.", "Am mult a face."], 0),
+    q("«глядя на него»:", ["uitându-se la el", "uitând-se la el", "se uitând la el"], 0),
+  ],
+  practice: [{ href: "/verbs", label: "Тренажёр глаголов" }],
+};
+
+export const ACCENT: Lesson = {
+  slug: "pronuntie-fara-accent",
+  title: "Произношение без русского акцента",
+  ro: "Pronunția fără accent",
+  category: "writing",
+  summary: "Безударное «о», звонкие согласные на конце, твёрдые согласные перед e, звуки ă и â, буква x и интонация вопроса.",
+  blocks: [
+    p("Румынский читается почти по буквам, но у русскоязычных есть узнаваемый акцент. Вот что его выдаёт и как это исправить."),
+    h("Безударное «о» — это «о»"),
+    p("В русском безударное «о» звучит как «а» («малако»). В румынском так нельзя: каждое `o` — чистое «о»."),
+    ex(["copil", "[копил], а не [капил]"], ["bogat", "[богат], а не [багат]"], ["frumos", "[фрумос]"], ["telefon", "[телефон]"]),
+    h("Конечные согласные не оглушаются"),
+    p("По-русски «дуб» звучит как [дуп]. В румынском звонкие согласные на конце слова остаются звонкими:"),
+    ex(["pod", "[под] — мост, а не [пот]"], ["drag", "[драг] — дорогой, а не [драк]"], ["brad", "[брад] — ель"], ["zid", "[зид] — стена"]),
+    h("Согласные перед e и i — твёрже"),
+    p("Русские «те», «не», «ли» звучат мягко. Румынские `te`, `ne`, `le`, `de` — заметно твёрже, где-то между «те» и «тэ». Следите за этим в коротких частых словах: `de`, `te`, `ne`, `le`."),
+    h("Звуки ă и â/î"),
+    list(
+      "`ă` — короткий нейтральный звук, как второе «а» в слове «ма́ма». Не читайте его как ясное «а».",
+      "`â` и `î` — как русское «ы», только глубже: `român`, `în`, `când`.",
+      "От этого зависит смысл: `casă` — дом, `casa` — этот дом (с артиклем); `mamă` — мама, `mama` — мама (определённая).",
+    ),
+    h("Буква x"),
+    list(
+      "Обычно `x` читается как «кс»: `taxi`, `fix`, `text`.",
+      "В начале слова перед гласной `ex-` читается как «эгз»: `exemplu` [эгзэмплу], `examen` [эгзамен], `exact` [эгзакт].",
+    ),
+    h("Интонация вопроса"),
+    p("Вопрос без вопросительного слова отличается от утверждения только интонацией: голос поднимается в конце фразы. `Vii.` — Ты придёшь. `Vii?` — Ты придёшь?"),
+    tip("Нажмите на динамик у примеров в уроках и повторяйте вслух. Если нажать ещё раз, фраза прозвучит медленнее."),
+  ],
+  quiz: [
+    q("Как читается `copil`?", ["[капил]", "[копил]"], 1),
+    q("Как читается `pod` (мост)?", ["[пот]", "[под]"], 1),
+    q("Чем отличаются `casă` и `casa`?", ["ничем", "`casa` — «этот дом», с артиклем", "`casa` — множественное число"], 1),
+    q("Как читается `exemplu`?", ["[эксемплу]", "[эгзэмплу]"], 1),
+    q("Вопрос «Ты придёшь?» отличается от «Ты придёшь.»…", ["порядком слов", "интонацией", "особой частицей"], 1),
+  ],
+};
