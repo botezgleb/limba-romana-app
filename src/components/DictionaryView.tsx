@@ -1,5 +1,6 @@
 "use client";
 
+import { SpeakButton } from "./Speak";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ENTRIES, KIND_LABEL, type Entry, type Kind } from "@/lib/dictionary";
 import { normalize } from "@/lib/text";
@@ -90,6 +91,7 @@ function EntryRow({ entry: e }: { entry: Entry }) {
     <details className="group" onToggle={(ev) => setOpen(ev.currentTarget.open)}>
       <summary className="flex cursor-pointer list-none items-baseline gap-3 px-5 py-3 transition hover:bg-accent-soft/50 [&::-webkit-details-marker]:hidden">
         <span lang="ro" className="font-medium tracking-tight text-ink">{e.ro}</span>
+        <SpeakButton text={e.ro} className="-my-1 self-center text-sm" />
         <span className="text-ink-soft">{e.ru}</span>
         <span className="mono-label ml-auto shrink-0 text-[10px] text-muted">{e.tag}</span>
         <span className="shrink-0 text-xs text-muted transition-transform group-open:rotate-90 group-open:text-accent">›</span>

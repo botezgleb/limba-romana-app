@@ -1,6 +1,7 @@
 import type { Adjective } from "@/lib/adjectives";
 import { GENDER_LABEL, type Noun } from "@/lib/nouns";
 import { PERSONS, TENSES, conjugate, type TenseId, type Verb } from "@/lib/verbs";
+import { Spoken } from "./Speak";
 
 /** Спряжение в одном времени (после ответа в упражнении). */
 export function ConjTable({ verb, tense, highlight }: { verb: Verb; tense: TenseId; highlight?: number }) {
@@ -8,7 +9,7 @@ export function ConjTable({ verb, tense, highlight }: { verb: Verb; tense: Tense
     <div className="grid grid-cols-2 gap-x-6 gap-y-0.5 sm:grid-cols-3">
       {PERSONS.map((p, i) => (
         <div key={i} className={i === highlight ? "font-semibold" : ""}>
-          <span className="opacity-60">{p.ro.join("/")}</span> {conjugate(verb, tense, i)}
+          <span className="opacity-60">{p.ro.join("/")}</span> <Spoken text={`${p.ro[0]} ${conjugate(verb, tense, i)}`}>{conjugate(verb, tense, i)}</Spoken>
         </div>
       ))}
     </div>
@@ -36,7 +37,7 @@ export function VerbFullTable({ verb }: { verb: Verb }) {
               <td className="py-1 pr-3 text-muted">{p.ro.join("/")}</td>
               {TENSES.map((t) => (
                 <td key={t.id} className="py-1 pr-3">
-                  {conjugate(verb, t.id, i)}
+                  <Spoken text={`${p.ro[0]} ${conjugate(verb, t.id, i)}`}>{conjugate(verb, t.id, i)}</Spoken>
                 </td>
               ))}
             </tr>
@@ -57,14 +58,14 @@ export function NounTable({ noun }: { noun: Noun }) {
       <span className="opacity-60">ед.ч.</span>
       <span className="opacity-60">мн.ч.</span>
       <span className="opacity-60">без артикля</span>
-      <span>{noun.sg}</span>
-      <span>{noun.pl}</span>
+      <Spoken text={noun.sg} />
+      <Spoken text={noun.pl} />
       <span className="opacity-60">с артиклем</span>
-      <span>{noun.sgDef}</span>
-      <span>{noun.plDef}</span>
+      <Spoken text={noun.sgDef} />
+      <Spoken text={noun.plDef} />
       <span className="opacity-60">род.-дат.</span>
-      <span>{noun.gdSg}</span>
-      <span>{noun.pl}lor</span>
+      <Spoken text={noun.gdSg} />
+      <Spoken text={`${noun.pl}lor`} />
       <span className="col-span-3 mt-1 opacity-75">Род: {GENDER_LABEL[noun.g]}</span>
     </div>
   );
@@ -77,11 +78,11 @@ export function AdjTable({ adj }: { adj: Adjective }) {
       <span className="opacity-60">ед.ч.</span>
       <span className="opacity-60">мн.ч.</span>
       <span className="opacity-60">м. род</span>
-      <span>{adj.ms}</span>
-      <span>{adj.mp}</span>
+      <Spoken text={adj.ms} />
+      <Spoken text={adj.mp} />
       <span className="opacity-60">ж. род</span>
-      <span>{adj.fs}</span>
-      <span>{adj.fp}</span>
+      <Spoken text={adj.fs} />
+      <Spoken text={adj.fp} />
       <span className="col-span-3 mt-1 text-sm opacity-75">Ср. род: в ед.ч. как мужской, во мн.ч. как женский</span>
     </div>
   );

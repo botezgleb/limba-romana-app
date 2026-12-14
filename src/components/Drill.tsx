@@ -8,6 +8,7 @@ import { Toggle } from "./Chips";
 import { StatsBar } from "./StatsBar";
 import { useLocalStorage, useStats } from "./hooks";
 import { Peek, PeekText } from "./Peek";
+import { SpeakButton, speak, useVoiceState } from "./Speak";
 import { getDeck, recordReview } from "./srsStore";
 import { Panel } from "./ui/Panel";
 import { btnGhost, btnPrimary } from "./ui/styles";
@@ -29,6 +30,10 @@ export type Question = {
   peek?: ReactNode;
   /** Текст задания, где можно подсмотреть перевод отдельных слов (без штрафа). Заменяет prompt. */
   peekText?: { text: string; lang: "ro" | "ru" };
+  /** Румынский текст задания — можно послушать до ответа. */
+  speak?: string;
+  /** Румынский правильный ответ — озвучивается после ответа. */
+  speakAnswer?: string;
 };
 
 type Feedback = { result: CheckResult; ok: boolean; given: string; peeked?: boolean };
@@ -85,6 +90,8 @@ export function Drill({
   const [strict, setStrict] = useLocalStorage("ro:strictDiacritics", false);
   const [peekOn, setPeekOn] = useLocalStorage("ro:peek", true);
   const [peeked, setPeeked] = useState(false);
+  const [autoSpeak, setAutoSpeak] = useLocalStorage("ro:autoSpeak", false);
+  const voice = useVoiceState();
   const { stats, record, reset } = useStats(statsMode);
   const inputRef = useRef<{ focus: () => void }>(null);
 
@@ -93,6 +100,7 @@ export function Drill({
     // Подсмотренный ответ не считается выученным: задание вернётся на повторение.
     const counted = ok && !peeked;
     setFeedback({ result, ok, given, peeked: ok && peeked });
+    if (autoSpeak && item.question.speakAnswer) speak(item.question.speakAnswer);
     record(counted);
     recordReview(item.mode, item.question.key, counted);
     onResult?.(item, counted);
@@ -127,6 +135,7 @@ export function Drill({
         <div className="flex flex-wrap gap-x-8 gap-y-3">
           <Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />
           {peekable && <Toggle checked={peekOn} onChange={setPeekOn} label="Подсказка при наведении" />}
+          {voice !== "unsupported" && <Toggle checked={autoSpeak} onChange={setAutoSpeak} label="Озвучивать ответ" />}
         </div>
       }
     />
@@ -165,6 +174,7 @@ export function Drill({
             ) : (
               question.prompt
             )}
+            {question.speak && <SpeakButton text={question.speak} className="ml-3 align-[0.15em] text-[0.55em]" />}
           </div>
           {question.hint && <div className="mt-2 text-lg text-muted">{question.hint}</div>}
         </div>
@@ -248,9 +258,10 @@ export function FeedbackBox({ feedback, question, strict }: { feedback: Feedback
         {feedback.peeked && " · с подсказкой — слово вернётся на повторение"}
         {feedback.result === "wrong" && (feedback.given ? "✕ Неверно" : "→ Правильный ответ")}
       </div>
-      {feedback.result !== "correct" && (
-        <div className="mt-1.5 text-xl font-medium tracking-tight text-ink" lang="ro">
-          {main}
+      {(feedback.result !== "correct" || question.speakAnswer) && (
+        <div className="mt-1.5 flex items-center gap-2 text-xl font-medium tracking-tight text-ink" lang="ro">
+          {feedback.result !== "correct" ? main : <span className="text-base font-normal text-ink-soft">{question.speakAnswer}</span>}
+          {question.speakAnswer && <SpeakButton text={question.speakAnswer} className="text-lg" />}
         </div>
       )}
       {question.explain && <div className="mt-3 text-sm leading-relaxed text-ink-soft">{question.explain}</div>}

@@ -1,3 +1,4 @@
+import { SpeakButton } from "../Speak";
 import type { Block } from "@/lib/lessons";
 import { RichText } from "./RichText";
 
@@ -69,8 +70,9 @@ export function LessonBlocks({ blocks }: { blocks: Block[] }) {
               <div key={i} className="divide-y divide-line rounded-[3px] border border-line bg-surface">
                 {b.items.map(([ro, ru], j) => (
                   <div key={j} className="flex flex-col gap-0.5 px-4 py-2.5 text-[15px] sm:flex-row sm:gap-4">
-                    <span lang="ro" className="font-medium text-ink sm:w-1/2">
-                      {ro}
+                    <span lang="ro" className="flex items-start gap-1.5 font-medium text-ink sm:w-1/2">
+                      <span>{ro}</span>
+                      <SpeakButton text={ro} className="-my-0.5 text-[15px]" />
                     </span>
                     <span className="text-ink-soft">{ru}</span>
                   </div>

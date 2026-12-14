@@ -5,7 +5,7 @@ import { ENTRIES, roAnswersFor, ruAnswersFor } from "@/lib/dictionary";
 import { GENDER_LABEL, NOUNS, NOUN_TASKS, nounForm, type NounTaskId } from "@/lib/nouns";
 import { SENTENCES } from "@/lib/sentences";
 import { pick } from "@/lib/text";
-import { PERSONS, TENSES, VERBS, acceptedForms, type TenseId } from "@/lib/verbs";
+import { PERSONS, TENSES, VERBS, acceptedForms, conjugate, type TenseId } from "@/lib/verbs";
 import type { Question } from "../Drill";
 import { ConjTable, NounTable } from "../FormTables";
 
@@ -56,6 +56,8 @@ export function buildVerb(key: string): Question | null {
     ),
     hint: `${PERSONS[p].ru} — ${verb.ru}`,
     answers: acceptedForms(verb, tense.id, p),
+    speak: `a ${verb.inf}`,
+    speakAnswer: `${PERSONS[p].ro[0]} ${conjugate(verb, tense.id, p)}`,
     explain: <ConjTable verb={verb} tense={tense.id} highlight={p} />,
   };
 }
@@ -69,7 +71,7 @@ export function buildNoun(key: string): Question | null {
   const noun = nounBySg.get(sg);
   const meta = NOUN_TASKS.find((t) => t.id === task);
   if (!noun || !meta) return null;
-  const base = { key, label: meta.label, prompt: noun.sg, hint: noun.ru, explain: <NounTable noun={noun} /> };
+  const base = { key, label: meta.label, prompt: noun.sg, hint: noun.ru, explain: <NounTable noun={noun} />, speak: noun.sg };
   if (task === "gender") {
     return {
       ...base,
@@ -82,7 +84,7 @@ export function buildNoun(key: string): Question | null {
       ],
     };
   }
-  return { ...base, answers: [nounForm(noun, task)] };
+  return { ...base, answers: [nounForm(noun, task)], speakAnswer: nounForm(noun, task) };
 }
 
 // ── Прилагательные: «casă|frumos|true» ───────────────────────────────────────
@@ -107,6 +109,7 @@ export function buildAdj(key: string): Question | null {
     ),
     hint: `${noun.ru} — ${adj.ru}`,
     answers: [form, `${nounForm} ${form}`],
+    speakAnswer: `${nounForm} ${form}`,
     explain: (
       <>
         <div>
@@ -142,6 +145,7 @@ export function buildVocab(key: string): Question | null {
       label: `Переведите на румынский · ${e.tag}`,
       prompt: e.ru,
       answers,
+      speakAnswer: e.ro,
       peek: (
         <b className="text-base font-semibold" lang="ro">
           {shown.join(" / ")}
@@ -160,6 +164,7 @@ export function buildVocab(key: string): Question | null {
     label: `Переведите на русский · ${e.tag}`,
     prompt: e.ro,
     answers: ruAnswersFor(e),
+    speak: e.ro,
     peek: <b className="text-base font-semibold">{e.ru}</b>,
     explain: (
       <>
@@ -194,6 +199,7 @@ export function buildSentence(key: string): Question | null {
     prompt: <span className="text-3xl sm:text-4xl">{toRo ? t.s.ru[0] : t.s.ro[0]}</span>,
     peekText: { text: toRo ? t.s.ru[0] : t.s.ro[0], lang: toRo ? "ru" : "ro" },
     answers,
+    ...(toRo ? { speakAnswer: t.s.ro[0] } : { speak: t.s.ro[0] }),
     explain: (
       <>
         {answers.length > 1 && <div>Варианты: {answers.slice(1).join(" · ")}</div>}

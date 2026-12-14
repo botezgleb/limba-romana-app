@@ -11,6 +11,7 @@ import { btnGhost, btnPrimary } from "../ui/styles";
 import { StatsBar } from "../StatsBar";
 import { useLocalStorage, useStats } from "../hooks";
 import { PeekText } from "../Peek";
+import { SpeakButton, speak, useVoiceState } from "../Speak";
 import { getDeck, recordReview } from "../srsStore";
 import { sentenceKey, sentenceOfKey, type Dir } from "./tasks";
 
@@ -76,6 +77,8 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
   const [round, setRound] = useState(1);
   const [strict, setStrict] = useLocalStorage("ro:strictDiacritics", false);
   const [peekOn, setPeekOn] = useLocalStorage("ro:peek", true);
+  const [autoSpeak, setAutoSpeak] = useLocalStorage("ro:autoSpeak", false);
+  const voice = useVoiceState();
   const { stats, record, reset } = useStats("sentences");
   const inputRef = useRef<{ focus: () => void }>(null);
 
@@ -88,6 +91,7 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
     const { result, match } = checkAnswer(input, answers);
     const ok = result === "correct" || (result === "diacritics" && !strict);
     setFb({ result, match, ok });
+    if (autoSpeak && task.dir === "ru-ro") speak(match);
   }
 
   function next() {
@@ -104,6 +108,7 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
 
   function giveUp() {
     setFb({ result: "wrong", match: answers[0], ok: false });
+    if (autoSpeak && task.dir === "ru-ro") speak(answers[0]);
   }
 
   async function askAi() {
@@ -145,6 +150,7 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
           </div>
           <div className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-4xl" lang={task.dir === "ru-ro" ? "ru" : "ro"}>
             {peekOn && !fb ? <PeekText text={source} lang={task.dir === "ru-ro" ? "ru" : "ro"} /> : source}
+            {task.dir === "ro-ru" && <SpeakButton text={source} className="ml-3 align-[0.15em] text-[0.6em]" />}
           </div>
         </div>
 
@@ -170,8 +176,17 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
               {fb.result === "wrong" && (input ? (fb.ok ? "✓ Засчитано" : "✕ Не совпадает с эталоном") : "→ Вариант перевода")}
             </div>
             {fb.result !== "correct" && input && <Diff input={input} answer={fb.match} />}
+            {fb.result === "correct" && task.dir === "ru-ro" && (
+              <div className="flex items-center gap-2 text-ink-soft">
+                {fb.match}
+                <SpeakButton text={fb.match} className="text-lg" />
+              </div>
+            )}
             {fb.result !== "correct" && (
-              <div className="text-xl font-medium tracking-tight text-ink">{fb.match}</div>
+              <div className="flex items-center gap-2 text-xl font-medium tracking-tight text-ink">
+                {fb.match}
+                {task.dir === "ru-ro" && <SpeakButton text={fb.match} className="text-lg" />}
+              </div>
             )}
             {answers.length > 1 && (
               <div className="text-sm text-ink-soft">
@@ -250,6 +265,7 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
           <div className="flex flex-wrap gap-x-8 gap-y-3">
             <Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />
             <Toggle checked={peekOn} onChange={setPeekOn} label="Подсказка при наведении" />
+            {voice !== "unsupported" && <Toggle checked={autoSpeak} onChange={setAutoSpeak} label="Озвучивать ответ" />}
           </div>
         }
       />
