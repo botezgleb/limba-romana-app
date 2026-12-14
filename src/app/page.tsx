@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ModeStat } from "@/components/ModeStat";
+import { ReviewStat } from "@/components/ReviewStat";
 import { FlowRibbon } from "@/components/ui/FlowRibbon";
 import { Corners, Panel } from "@/components/ui/Panel";
 import { btnGhost, btnPrimary } from "@/components/ui/styles";
@@ -131,6 +132,8 @@ export default function Home() {
               <div className="mt-5 flex items-center justify-between border-t border-line pt-3">
                 {m.stat ? (
                   <ModeStat mode={m.stat} />
+                ) : m.href === "/review" ? (
+                  <ReviewStat />
                 ) : (
                   <span className="mono-label text-muted">{m.href === "/lessons" ? `${LESSONS.length} ${ruPlural(LESSONS.length, "урок", "урока", "уроков")}` : `${ENTRIES.length} ${ruPlural(ENTRIES.length, "слово", "слова", "слов")}`}</span>
                 )}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { MODES } from "@/lib/modes";
+import { ReviewBadge } from "./ReviewStat";
 
 function subscribeMinute(cb: () => void) {
   const id = setInterval(cb, 15_000);
@@ -40,7 +41,7 @@ export function Nav() {
           </span>
           Română
           {current && (
-            <span className="hidden items-center gap-2.5 text-accent sm:flex">
+            <span className="hidden items-center gap-2.5 text-accent 2xl:flex">
               <span className="text-line-strong">/</span>
               {current.ro}
             </span>
@@ -59,6 +60,7 @@ export function Nav() {
                 }`}
               >
                 {m.title}
+                {m.href === "/review" && <ReviewBadge />}
               </Link>
             );
           })}

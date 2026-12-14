@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { pick } from "@/lib/text";
-import { PERSONS, TENSES, VERBS, acceptedForms, type TenseId } from "@/lib/verbs";
+import { TENSES, VERBS, type TenseId } from "@/lib/verbs";
 import { Chips, FieldLabel } from "../Chips";
 import { Panel } from "../ui/Panel";
-import { ConjTable } from "../FormTables";
-import { Drill, type Question } from "../Drill";
+import { Drill, practiceNext } from "../Drill";
+import { buildVerb, verbKey } from "./tasks";
 import { useLocalStorage } from "../hooks";
 
 export function VerbsPractice() {
@@ -17,24 +17,16 @@ export function VerbsPractice() {
   const pool = VERBS.filter((v) => verbIds.includes(v.inf));
   const verbs = pool.length ? pool : VERBS;
 
-  function generate(): Question {
-    const verb = pick(verbs);
-    const tenseId = pick(tenses);
-    const tense = TENSES.find((t) => t.id === tenseId)!;
-    const p = pick([0, 1, 2, 3, 4, 5]);
-    return {
-      key: `${verb.inf}|${tenseId}|${p}`,
-      label: `${tense.ro} · ${tense.ru}`,
-      prompt: (
-        <>
-          <span className="text-accent">{PERSONS[p].ro.join(" / ")}</span> · a {verb.inf}
-        </>
-      ),
-      hint: `${PERSONS[p].ru} — ${verb.ru}`,
-      answers: acceptedForms(verb, tenseId, p),
-      explain: <ConjTable verb={verb} tense={tenseId} highlight={p} />,
-    };
-  }
+  const inPool = new Set(verbs.map((v) => v.inf));
+  const next = practiceNext(
+    "verbs",
+    () => verbKey(pick(verbs).inf, pick(tenses), pick([0, 1, 2, 3, 4, 5])),
+    (key) => {
+      const [inf, tense] = key.split("|");
+      return inPool.has(inf) && tenses.includes(tense as TenseId);
+    },
+    buildVerb,
+  );
 
   return (
     <div className="space-y-6">
@@ -66,7 +58,7 @@ export function VerbsPractice() {
           </div>
         )}
       </Panel>
-      <Drill key={`${tenses.join()}|${verbs.map((v) => v.inf).join()}`} mode="verbs" generate={generate} />
+      <Drill key={`${tenses.join()}|${verbs.map((v) => v.inf).join()}`} statsMode="verbs" next={next} />
     </div>
   );
 }

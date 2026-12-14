@@ -2,15 +2,17 @@
 
 import { useRef, useState } from "react";
 import { SENTENCES, type Sentence } from "@/lib/sentences";
-import { checkAnswer, wordDiff, type CheckResult } from "@/lib/text";
+import { cardId, chooseKey, statusOf } from "@/lib/srs";
+import { checkAnswer, pick, wordDiff, type CheckResult } from "@/lib/text";
 import { AnswerInput } from "../AnswerInput";
 import { Chips, FieldLabel, Toggle } from "../Chips";
 import { Corners, Panel } from "../ui/Panel";
 import { btnGhost, btnPrimary } from "../ui/styles";
 import { StatsBar } from "../StatsBar";
 import { useLocalStorage, useStats } from "../hooks";
+import { getDeck, recordReview } from "../srsStore";
+import { sentenceKey, sentenceOfKey, type Dir } from "./tasks";
 
-type Dir = "ru-ro" | "ro-ru";
 type Level = "1" | "2" | "3";
 
 type AiResult = { verdict: "correct" | "minor" | "wrong"; feedback: string; corrected: string };
@@ -47,11 +49,23 @@ export function SentencesPractice() {
   );
 }
 
-function makeTask(pool: Sentence[], dirs: Dir[], avoid?: Sentence) {
-  let s = pool[Math.floor(Math.random() * pool.length)];
-  for (let i = 0; i < 6 && s === avoid && pool.length > 1; i++) s = pool[Math.floor(Math.random() * pool.length)];
-  const dir = dirs[Math.floor(Math.random() * dirs.length)];
-  return { s, dir };
+function makeTask(pool: Sentence[], dirs: Dir[], avoid?: string) {
+  const deck = getDeck();
+  const now = Date.now();
+  const inPool = new Set(pool.map((s) => s.ro[0]));
+  const key = chooseKey({
+    deck,
+    mode: "sentences",
+    now,
+    random: () => sentenceKey(pick(pool).ro[0], pick(dirs)),
+    accepts: (k) => {
+      const t = sentenceOfKey(k);
+      return !!t && inPool.has(t.s.ro[0]) && dirs.includes(t.dir);
+    },
+    avoid,
+  });
+  const t = sentenceOfKey(key) ?? { s: pool[0], dir: dirs[0] };
+  return { ...t, key, status: statusOf(deck[cardId("sentences", key)], now) };
 }
 
 function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
@@ -75,8 +89,11 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
   }
 
   function next() {
-    if (fb) record(fb.ok);
-    setTask(makeTask(pool, dirs, task.s));
+    if (fb) {
+      record(fb.ok);
+      recordReview("sentences", task.key, fb.ok);
+    }
+    setTask(makeTask(pool, dirs, task.key));
     setInput("");
     setFb(null);
     setRound((r) => r + 1);
@@ -121,6 +138,8 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
                 <span key={l} className={`h-1.5 w-3 rounded-full ${l <= task.s.level ? "bg-accent" : "bg-line"}`} />
               ))}
             </span>
+            {task.status === "due" && <span className="rounded-full border border-accent/40 bg-accent-soft px-2 py-0.5 text-[10px] text-accent">повтор</span>}
+            {task.status === "mistake" && <span className="rounded-full border border-bad/40 bg-bad-soft px-2 py-0.5 text-[10px] text-bad">ошибка</span>}
           </div>
           <div className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-4xl" lang={task.dir === "ru-ro" ? "ru" : "ro"}>
             {source}

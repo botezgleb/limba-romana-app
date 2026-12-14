@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { cardId, chooseKey, statusOf, type Status } from "@/lib/srs";
 import { checkAnswer, type CheckResult } from "@/lib/text";
 import { AnswerInput } from "./AnswerInput";
 import { Toggle } from "./Chips";
 import { StatsBar } from "./StatsBar";
 import { useLocalStorage, useStats } from "./hooks";
+import { getDeck, recordReview } from "./srsStore";
 import { Panel } from "./ui/Panel";
 import { btnGhost, btnPrimary } from "./ui/styles";
 
@@ -26,28 +28,73 @@ export type Question = {
 
 type Feedback = { result: CheckResult; ok: boolean; given: string };
 
-export function Drill({ mode, generate }: { mode: string; generate: () => Question }) {
-  const [question, setQuestion] = useState<Question>(generate);
+/** Задание вместе с режимом (для карточки повторения) и её состоянием на момент показа. */
+export type Item = { mode: string; question: Question; status: Status };
+
+/** Выбор следующего задания режима с учётом интервального повторения. */
+export function practiceNext(
+  mode: string,
+  random: () => string,
+  accepts: (key: string) => boolean,
+  build: (key: string) => Question | null,
+) {
+  return (avoid?: string): Item | null => {
+    const deck = getDeck();
+    const now = Date.now();
+    for (let i = 0; i < 8; i++) {
+      const key = chooseKey({ deck, mode, now, random, accepts, avoid });
+      const question = build(key);
+      if (question) return { mode, question, status: statusOf(deck[cardId(mode, key)], now) };
+    }
+    return null;
+  };
+}
+
+const STATUS_BADGE: Record<Status, { label: string; cls: string } | null> = {
+  new: { label: "новое", cls: "border-line-strong text-muted" },
+  due: { label: "повтор", cls: "border-accent/40 bg-accent-soft text-accent" },
+  mistake: { label: "ошибка", cls: "border-bad/40 bg-bad-soft text-bad" },
+  known: null,
+};
+
+export function Drill({
+  statsMode,
+  next: nextItem,
+  onResult,
+  empty,
+}: {
+  /** ключ статистики (ro:stats:…) */
+  statsMode: string;
+  next: (avoidKey?: string) => Item | null;
+  onResult?: (item: Item, ok: boolean) => void;
+  /** что показать, когда заданий больше нет */
+  empty?: ReactNode;
+}) {
+  const [item, setItem] = useState<Item | null>(() => nextItem());
   const [input, setInput] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [round, setRound] = useState(1);
   const [strict, setStrict] = useLocalStorage("ro:strictDiacritics", false);
-  const { stats, record, reset } = useStats(mode);
+  const { stats, record, reset } = useStats(statsMode);
   const inputRef = useRef<{ focus: () => void }>(null);
+
+  function answer(ok: boolean, result: CheckResult, given: string) {
+    if (!item) return;
+    setFeedback({ result, ok, given });
+    record(ok);
+    recordReview(item.mode, item.question.key, ok);
+    onResult?.(item, ok);
+  }
 
   function submit(value: string) {
     if (feedback) return next();
-    if (!value.trim()) return;
-    const { result } = checkAnswer(value, question.answers);
-    const ok = result === "correct" || (result === "diacritics" && !strict);
-    setFeedback({ result, ok, given: value });
-    record(ok);
+    if (!item || !value.trim()) return;
+    const { result } = checkAnswer(value, item.question.answers);
+    answer(result === "correct" || (result === "diacritics" && !strict), result, value);
   }
 
   function next() {
-    let q = generate();
-    for (let i = 0; i < 6 && q.key === question.key; i++) q = generate();
-    setQuestion(q);
+    setItem(nextItem(item?.question.key));
     setInput("");
     setFeedback(null);
     setRound((r) => r + 1);
@@ -56,17 +103,34 @@ export function Drill({ mode, generate }: { mode: string; generate: () => Questi
 
   function skip() {
     if (feedback) return next();
-    setFeedback({ result: "wrong", ok: false, given: "" });
-    record(false);
+    answer(false, "wrong", "");
   }
 
+  const statsBar = <StatsBar stats={stats} onReset={reset} right={<Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />} />;
+
+  if (!item) {
+    return (
+      <div className="space-y-4">
+        <Panel title="Задание" index="—" bodyClassName="p-6 sm:p-10">
+          {empty ?? <div className="text-lg text-ink-soft">Заданий нет — измените настройки.</div>}
+        </Panel>
+        {statsBar}
+      </div>
+    );
+  }
+
+  const { question } = item;
+  const badge = STATUS_BADGE[item.status];
   const tone = !feedback ? "neutral" : feedback.ok ? "good" : "bad";
 
   return (
     <div className="space-y-4">
       <Panel title="Задание" index={`№ ${String(round).padStart(3, "0")}`} bodyClassName="p-6 sm:p-10">
         <div key={question.key + round} className="animate-rise">
-          <div className="mono-label text-accent">{question.label}</div>
+          <div className="mono-label flex flex-wrap items-center gap-2 text-accent">
+            {question.label}
+            {badge && <span className={`rounded-full border px-2 py-0.5 text-[10px] ${badge.cls}`}>{badge.label}</span>}
+          </div>
           <div className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-ink sm:text-5xl" lang="ro">
             {question.prompt}
           </div>
@@ -133,7 +197,7 @@ export function Drill({ mode, generate }: { mode: string; generate: () => Questi
         </div>
       </Panel>
 
-      <StatsBar stats={stats} onReset={reset} right={<Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />} />
+      {statsBar}
     </div>
   );
 }
