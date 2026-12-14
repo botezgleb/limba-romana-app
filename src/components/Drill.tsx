@@ -7,6 +7,7 @@ import { AnswerInput } from "./AnswerInput";
 import { Toggle } from "./Chips";
 import { StatsBar } from "./StatsBar";
 import { useLocalStorage, useStats } from "./hooks";
+import { Peek, PeekText } from "./Peek";
 import { getDeck, recordReview } from "./srsStore";
 import { Panel } from "./ui/Panel";
 import { btnGhost, btnPrimary } from "./ui/styles";
@@ -24,9 +25,13 @@ export type Question = {
   choices?: { value: string; label: string }[];
   /** Пояснение после ответа. */
   explain?: ReactNode;
+  /** Подсказка при наведении на задание целиком — это почти ответ, поэтому задание вернётся на повторение. */
+  peek?: ReactNode;
+  /** Текст задания, где можно подсмотреть перевод отдельных слов (без штрафа). Заменяет prompt. */
+  peekText?: { text: string; lang: "ro" | "ru" };
 };
 
-type Feedback = { result: CheckResult; ok: boolean; given: string };
+type Feedback = { result: CheckResult; ok: boolean; given: string; peeked?: boolean };
 
 /** Задание вместе с режимом (для карточки повторения) и её состоянием на момент показа. */
 export type Item = { mode: string; question: Question; status: Status };
@@ -62,6 +67,7 @@ export function Drill({
   next: nextItem,
   onResult,
   empty,
+  peekable = false,
 }: {
   /** ключ статистики (ro:stats:…) */
   statsMode: string;
@@ -69,21 +75,27 @@ export function Drill({
   onResult?: (item: Item, ok: boolean) => void;
   /** что показать, когда заданий больше нет */
   empty?: ReactNode;
+  /** показать переключатель подсказок при наведении */
+  peekable?: boolean;
 }) {
   const [item, setItem] = useState<Item | null>(() => nextItem());
   const [input, setInput] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [round, setRound] = useState(1);
   const [strict, setStrict] = useLocalStorage("ro:strictDiacritics", false);
+  const [peekOn, setPeekOn] = useLocalStorage("ro:peek", true);
+  const [peeked, setPeeked] = useState(false);
   const { stats, record, reset } = useStats(statsMode);
   const inputRef = useRef<{ focus: () => void }>(null);
 
   function answer(ok: boolean, result: CheckResult, given: string) {
     if (!item) return;
-    setFeedback({ result, ok, given });
-    record(ok);
-    recordReview(item.mode, item.question.key, ok);
-    onResult?.(item, ok);
+    // Подсмотренный ответ не считается выученным: задание вернётся на повторение.
+    const counted = ok && !peeked;
+    setFeedback({ result, ok, given, peeked: ok && peeked });
+    record(counted);
+    recordReview(item.mode, item.question.key, counted);
+    onResult?.(item, counted);
   }
 
   function submit(value: string) {
@@ -97,6 +109,7 @@ export function Drill({
     setItem(nextItem(item?.question.key));
     setInput("");
     setFeedback(null);
+    setPeeked(false);
     setRound((r) => r + 1);
     requestAnimationFrame(() => inputRef.current?.focus());
   }
@@ -106,7 +119,18 @@ export function Drill({
     answer(false, "wrong", "");
   }
 
-  const statsBar = <StatsBar stats={stats} onReset={reset} right={<Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />} />;
+  const statsBar = (
+    <StatsBar
+      stats={stats}
+      onReset={reset}
+      right={
+        <div className="flex flex-wrap gap-x-8 gap-y-3">
+          <Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />
+          {peekable && <Toggle checked={peekOn} onChange={setPeekOn} label="Подсказка при наведении" />}
+        </div>
+      }
+    />
+  );
 
   if (!item) {
     return (
@@ -132,7 +156,15 @@ export function Drill({
             {badge && <span className={`rounded-full border px-2 py-0.5 text-[10px] ${badge.cls}`}>{badge.label}</span>}
           </div>
           <div className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-ink sm:text-5xl" lang="ro">
-            {question.prompt}
+            {peekOn && !feedback && question.peekText ? (
+              <PeekText text={question.peekText.text} lang={question.peekText.lang} />
+            ) : peekOn && !feedback && question.peek ? (
+              <Peek content={question.peek} onOpen={() => setPeeked(true)}>
+                {question.prompt}
+              </Peek>
+            ) : (
+              question.prompt
+            )}
           </div>
           {question.hint && <div className="mt-2 text-lg text-muted">{question.hint}</div>}
         </div>
@@ -213,6 +245,7 @@ export function FeedbackBox({ feedback, question, strict }: { feedback: Feedback
       <div className={`mono-label ${feedback.ok ? "text-good" : "text-bad"}`}>
         {feedback.result === "correct" && "✓ Верно"}
         {feedback.result === "diacritics" && (strict ? "≈ Ошибка в диакритике" : "✓ Верно — проверьте диакритику")}
+        {feedback.peeked && " · с подсказкой — слово вернётся на повторение"}
         {feedback.result === "wrong" && (feedback.given ? "✕ Неверно" : "→ Правильный ответ")}
       </div>
       {feedback.result !== "correct" && (

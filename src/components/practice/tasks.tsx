@@ -142,6 +142,11 @@ export function buildVocab(key: string): Question | null {
       label: `Переведите на румынский · ${e.tag}`,
       prompt: e.ru,
       answers,
+      peek: (
+        <b className="text-base font-semibold" lang="ro">
+          {shown.join(" / ")}
+        </b>
+      ),
       explain: (
         <>
           {shown.length > 1 && <div>Подходит любой вариант: {shown.join(", ")}</div>}
@@ -155,6 +160,7 @@ export function buildVocab(key: string): Question | null {
     label: `Переведите на русский · ${e.tag}`,
     prompt: e.ro,
     answers: ruAnswersFor(e),
+    peek: <b className="text-base font-semibold">{e.ru}</b>,
     explain: (
       <>
         <div>Перевод: {e.ru}</div>
@@ -186,6 +192,7 @@ export function buildSentence(key: string): Question | null {
     key,
     label: `Переведите предложение · ${toRo ? "RU → RO" : "RO → RU"}`,
     prompt: <span className="text-3xl sm:text-4xl">{toRo ? t.s.ru[0] : t.s.ro[0]}</span>,
+    peekText: { text: toRo ? t.s.ru[0] : t.s.ro[0], lang: toRo ? "ru" : "ro" },
     answers,
     explain: (
       <>

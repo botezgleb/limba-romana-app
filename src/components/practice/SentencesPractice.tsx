@@ -10,6 +10,7 @@ import { Corners, Panel } from "../ui/Panel";
 import { btnGhost, btnPrimary } from "../ui/styles";
 import { StatsBar } from "../StatsBar";
 import { useLocalStorage, useStats } from "../hooks";
+import { PeekText } from "../Peek";
 import { getDeck, recordReview } from "../srsStore";
 import { sentenceKey, sentenceOfKey, type Dir } from "./tasks";
 
@@ -74,6 +75,7 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
   const [fb, setFb] = useState<Feedback | null>(null);
   const [round, setRound] = useState(1);
   const [strict, setStrict] = useLocalStorage("ro:strictDiacritics", false);
+  const [peekOn, setPeekOn] = useLocalStorage("ro:peek", true);
   const { stats, record, reset } = useStats("sentences");
   const inputRef = useRef<{ focus: () => void }>(null);
 
@@ -142,7 +144,7 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
             {task.status === "mistake" && <span className="rounded-full border border-bad/40 bg-bad-soft px-2 py-0.5 text-[10px] text-bad">ошибка</span>}
           </div>
           <div className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-4xl" lang={task.dir === "ru-ro" ? "ru" : "ro"}>
-            {source}
+            {peekOn && !fb ? <PeekText text={source} lang={task.dir === "ru-ro" ? "ru" : "ro"} /> : source}
           </div>
         </div>
 
@@ -241,7 +243,16 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
         </div>
       </Panel>
 
-      <StatsBar stats={stats} onReset={reset} right={<Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />} />
+      <StatsBar
+        stats={stats}
+        onReset={reset}
+        right={
+          <div className="flex flex-wrap gap-x-8 gap-y-3">
+            <Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />
+            <Toggle checked={peekOn} onChange={setPeekOn} label="Подсказка при наведении" />
+          </div>
+        }
+      />
     </div>
   );
 }

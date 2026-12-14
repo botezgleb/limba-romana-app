@@ -224,7 +224,7 @@ function ReviewSession({ tab, cards, now, onRestart }: { tab: Tab; cards: Card[]
           </div>
         </div>
       )}
-      <Drill statsMode="review" next={next} onResult={onResult} empty={empty} />
+      <Drill statsMode="review" next={next} onResult={onResult} empty={empty} peekable />
     </div>
   );
 }

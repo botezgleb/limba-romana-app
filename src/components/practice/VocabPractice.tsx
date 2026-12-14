@@ -45,7 +45,7 @@ export function VocabPractice() {
           />
         </div>
       </Panel>
-      <Drill key={`${kinds.join()}|${dirs.join()}`} statsMode="vocab" next={next} />
+      <Drill key={`${kinds.join()}|${dirs.join()}`} statsMode="vocab" next={next} peekable />
     </div>
   );
 }
