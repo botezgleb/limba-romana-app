@@ -25,7 +25,8 @@ const TIPS = [
 
 /** Русское склонение по числу: 1 урок, 2 урока, 5 уроков. */
 function ruPlural(n: number, one: string, few: string, many: string) {
-  const d = n % 10, h = n % 100;
+  const d = n % 10,
+    h = n % 100;
   if (d === 1 && h !== 11) return one;
   if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return few;
   return many;
@@ -51,12 +52,15 @@ export default function Home() {
           </div>
           <h1 className="mt-6 text-5xl font-semibold leading-[0.95] tracking-[-0.045em] text-ink sm:text-7xl">
             Limba{" "}
-            <span className="bg-linear-to-r from-accent via-[#4a5bff] to-teal bg-clip-text text-transparent">română</span>,
+            <span className="bg-linear-to-r from-accent via-[#4a5bff] to-teal bg-clip-text text-transparent">
+              română
+            </span>
             <br />
             каждый день.
           </h1>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-ink-soft">
-            Уроки, спряжения, падежи, словарь и перевод предложений. Ответы проверяются сразу, прогресс остаётся в браузере.
+            Уроки, спряжения, падежи, словарь и перевод предложений. Ответы
+            проверяются сразу, прогресс остаётся в браузере.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/lessons" className={btnPrimary}>
@@ -71,20 +75,25 @@ export default function Home() {
             {METRICS.map((m) => (
               <div key={m.label}>
                 <dt className="sr-only">{m.label}</dt>
-                <dd className="text-3xl font-light tabular-nums tracking-tight text-ink">{m.value}</dd>
-                <div className="mono-label mt-1 text-[10px] text-muted">{m.label}</div>
+                <dd className="text-3xl font-light tabular-nums tracking-tight text-ink">
+                  {m.value}
+                </dd>
+                <div className="mono-label mt-1 text-[10px] text-muted">
+                  {m.label}
+                </div>
               </div>
             ))}
           </dl>
         </div>
-
       </section>
 
       {/* Modes */}
       <section>
         <div className="mb-5 flex items-end justify-between">
           <h2 className="text-2xl font-semibold tracking-tight">Режимы</h2>
-          <span className="mono-label text-muted">{String(MODES.length).padStart(2, "0")} разделов</span>
+          <span className="mono-label text-muted">
+            {String(MODES.length).padStart(2, "0")} разделов
+          </span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {MODES.map((m, i) => (
@@ -101,22 +110,36 @@ export default function Home() {
                 <span className="grid h-10 w-10 place-items-center rounded-[3px] border border-line bg-paper font-mono text-xs font-medium text-accent transition group-hover:border-accent group-hover:bg-accent group-hover:text-white">
                   {m.code}
                 </span>
-                <span className="mono-label text-muted">{String(i + 1).padStart(2, "0")}</span>
+                <span className="mono-label text-muted">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
               </div>
               <div className="mt-5 flex items-baseline gap-2">
-                <span className="text-xl font-semibold tracking-tight text-ink">{m.title}</span>
-                <span className="mono-label text-[10px] text-muted">{m.ro}</span>
+                <span className="text-xl font-semibold tracking-tight text-ink">
+                  {m.title}
+                </span>
+                <span className="mono-label text-[10px] text-muted">
+                  {m.ro}
+                </span>
               </div>
-              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-soft">{m.desc}</p>
+              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-soft">
+                {m.desc}
+              </p>
               <div className="mt-5 flex items-center justify-between border-t border-line pt-3">
                 {m.stat ? (
                   <ModeStat mode={m.stat} />
                 ) : m.href === "/review" ? (
                   <ReviewStat />
                 ) : (
-                  <span className="mono-label text-muted">{m.href === "/lessons" ? `${LESSONS.length} ${ruPlural(LESSONS.length, "урок", "урока", "уроков")}` : `${ENTRIES.length} ${ruPlural(ENTRIES.length, "слово", "слова", "слов")}`}</span>
+                  <span className="mono-label text-muted">
+                    {m.href === "/lessons"
+                      ? `${LESSONS.length} ${ruPlural(LESSONS.length, "урок", "урока", "уроков")}`
+                      : `${ENTRIES.length} ${ruPlural(ENTRIES.length, "слово", "слова", "слов")}`}
+                  </span>
                 )}
-                <span className="text-muted transition group-hover:translate-x-1 group-hover:text-accent">→</span>
+                <span className="text-muted transition group-hover:translate-x-1 group-hover:text-accent">
+                  →
+                </span>
               </div>
             </Link>
           ))}
@@ -127,8 +150,13 @@ export default function Home() {
       <Panel title="Подсказки" index="03">
         <ol className="grid gap-5 sm:grid-cols-3">
           {TIPS.map((t, i) => (
-            <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink-soft">
-              <span className="mono-label pt-0.5 text-accent">{String(i + 1).padStart(2, "0")}</span>
+            <li
+              key={i}
+              className="flex gap-3 text-sm leading-relaxed text-ink-soft"
+            >
+              <span className="mono-label pt-0.5 text-accent">
+                {String(i + 1).padStart(2, "0")}
+              </span>
               <span>
                 {t.split(/(`[^`]+`)/).map((part, j) =>
                   part.startsWith("`") ? (
