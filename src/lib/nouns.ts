@@ -1,3 +1,4 @@
+import { NOUNS_EXTRA } from "./nouns-extra";
 export type Gender = "m" | "f" | "n";
 
 export type Noun = {
@@ -21,7 +22,7 @@ const n = (sg: string, ru: string, g: Gender, sgDef: string, pl: string, plDef: 
   sg, ru, g, sgDef, pl, plDef, gdSg,
 });
 
-export const NOUNS: Noun[] = [
+const NOUNS_CORE: Noun[] = [
   n("băiat", "мальчик", "m", "băiatul", "băieți", "băieții", "băiatului"),
   n("om", "человек", "m", "omul", "oameni", "oamenii", "omului"),
   n("copil", "ребёнок", "m", "copilul", "copii", "copiii", "copilului"),
@@ -195,6 +196,8 @@ export const NOUNS: Noun[] = [
   n("corp", "тело", "n", "corpul", "corpuri", "corpurile", "corpului"),
   n("prânz", "обед", "n", "prânzul", "prânzuri", "prânzurile", "prânzului"),
 ];
+
+export const NOUNS: Noun[] = [...NOUNS_CORE, ...NOUNS_EXTRA];
 
 export type NounTaskId = "gender" | "sgDef" | "pl" | "plDef" | "gdSg" | "gdPl";
 

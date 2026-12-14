@@ -30,6 +30,14 @@ const TIPS = [
   "Глагольные формы можно писать с местоимением или без: «am mers» = «eu am mers».",
 ];
 
+/** Русское склонение по числу: 1 урок, 2 урока, 5 уроков. */
+function ruPlural(n: number, one: string, few: string, many: string) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return one;
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return few;
+  return many;
+}
+
 export default function Home() {
   return (
     <div className="space-y-16 sm:space-y-20">
@@ -124,7 +132,7 @@ export default function Home() {
                 {m.stat ? (
                   <ModeStat mode={m.stat} />
                 ) : (
-                  <span className="mono-label text-muted">{m.href === "/lessons" ? `${LESSONS.length} уроков` : `${ENTRIES.length} слова`}</span>
+                  <span className="mono-label text-muted">{m.href === "/lessons" ? `${LESSONS.length} ${ruPlural(LESSONS.length, "урок", "урока", "уроков")}` : `${ENTRIES.length} ${ruPlural(ENTRIES.length, "слово", "слова", "слов")}`}</span>
                 )}
                 <span className="text-muted transition group-hover:translate-x-1 group-hover:text-accent">→</span>
               </div>

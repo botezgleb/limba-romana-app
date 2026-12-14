@@ -1,3 +1,4 @@
+import { WORDS_EXTRA } from "./words-extra";
 // Неизменяемые и служебные слова: наречия, местоимения, предлоги, союзы, числительные, фразы.
 
 export type Pos = "question" | "pronoun" | "adverb" | "preposition" | "conjunction" | "numeral" | "phrase";
@@ -16,7 +17,7 @@ export type Word = { ro: string; ru: string; pos: Pos; note?: string };
 
 const list = (pos: Pos, items: [string, string, string?][]): Word[] => items.map(([ro, ru, note]) => ({ ro, ru, pos, note }));
 
-export const WORDS: Word[] = [
+const WORDS_CORE: Word[] = [
   ...list("question", [
     ["cine", "кто"],
     ["ce", "что"],
@@ -166,3 +167,5 @@ export const WORDS: Word[] = [
     ["succes", "успехов, удачи"],
   ]),
 ];
+
+export const WORDS: Word[] = [...WORDS_CORE, ...WORDS_EXTRA];

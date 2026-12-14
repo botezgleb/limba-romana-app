@@ -1,3 +1,4 @@
+import { VERBS_EXTRA } from "./verbs-extra";
 export type Verb = {
   inf: string; // без частицы «a»
   ru: string;
@@ -20,7 +21,7 @@ export const PERSONS = [
   { ro: ["ei", "ele"], ru: "они" },
 ] as const;
 
-export const VERBS: Verb[] = [
+const VERBS_CORE: Verb[] = [
   { inf: "fi", ru: "быть", prezent: ["sunt", "ești", "este", "suntem", "sunteți", "sunt"], imp3: "era", participle: "fost", conj3: "fie", conjFull: ["fiu", "fii", "fie", "fim", "fiți", "fie"] },
   { inf: "avea", ru: "иметь", prezent: ["am", "ai", "are", "avem", "aveți", "au"], imp3: "avea", participle: "avut", conj3: "aibă" },
   { inf: "face", ru: "делать", prezent: ["fac", "faci", "face", "facem", "faceți", "fac"], imp3: "făcea", participle: "făcut", conj3: "facă" },
@@ -122,6 +123,8 @@ export const VERBS: Verb[] = [
   { inf: "cădea", ru: "падать", prezent: ["cad", "cazi", "cade", "cădem", "cădeți", "cad"], imp3: "cădea", participle: "căzut", conj3: "cadă" },
   { inf: "tăcea", ru: "молчать", prezent: ["tac", "taci", "tace", "tăcem", "tăceți", "tac"], imp3: "tăcea", participle: "tăcut", conj3: "tacă" },
 ];
+
+export const VERBS: Verb[] = [...VERBS_CORE, ...VERBS_EXTRA];
 
 export type TenseId = "prezent" | "perfect" | "imperfect" | "viitor" | "viitorPop" | "conjunctiv" | "conditional";
 

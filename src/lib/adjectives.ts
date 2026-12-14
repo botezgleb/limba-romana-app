@@ -1,10 +1,11 @@
+import { ADJECTIVES_EXTRA } from "./adjectives-extra";
 import type { Gender } from "./nouns";
 
 export type Adjective = { ms: string; fs: string; mp: string; fp: string; ru: string };
 
 const a = (ms: string, fs: string, mp: string, fp: string, ru: string): Adjective => ({ ms, fs, mp, fp, ru });
 
-export const ADJECTIVES: Adjective[] = [
+const ADJECTIVES_CORE: Adjective[] = [
   a("frumos", "frumoasă", "frumoși", "frumoase", "красивый"),
   a("mare", "mare", "mari", "mari", "большой"),
   a("mic", "mică", "mici", "mici", "маленький"),
@@ -88,6 +89,8 @@ export const ADJECTIVES: Adjective[] = [
   a("ultim", "ultimă", "ultimi", "ultime", "последний"),
   a("întreg", "întreagă", "întregi", "întregi", "целый"),
 ];
+
+export const ADJECTIVES: Adjective[] = [...ADJECTIVES_CORE, ...ADJECTIVES_EXTRA];
 
 /** Средний род: в ед.ч. как мужской, во мн.ч. как женский. */
 export function adjFor(adj: Adjective, g: Gender, plural: boolean): string {
