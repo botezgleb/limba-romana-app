@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Română — тренажёр румынского
 
-## Getting Started
+Next.js 16 (App Router) + Tailwind 4. Всё работает в браузере, прогресс и настройки хранятся в localStorage.
 
-First, run the development server:
+## Режимы
+
+| Страница | Что тренирует |
+|---|---|
+| `/lessons` | 16 уроков: чтение и орфография, грамматика, живая речь — с примерами и мини-тестами |
+| `/verbs` | Спряжение 100 глаголов: prezent, perfect compus, imperfect, viitor I, viitor popular (o să), conjunctiv (să), condițional (aș) |
+| `/nouns` | Род, мн. число, определённый артикль, родительный-дательный падеж (ед./мн.) |
+| `/adjectives` | Согласование прилагательного с существительным (включая средний род) |
+| `/vocab` | Перевод слов RU ↔ RO (учитывает синонимы: azi = astăzi) |
+| `/dictionary` | Словарь: ~480 слов, поиск по любой форме и переводу, таблицы форм |
+| `/sentences` | Письменный перевод предложений RU ↔ RO, 3 уровня, пословный разбор ошибок |
+
+Ответы без диакритики по умолчанию засчитываются с предупреждением; есть переключатель строгой проверки.
+
+## Запуск
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## AI-проверка переводов (необязательно)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Свободный перевод не всегда совпадает с эталоном. Кнопка «Проверить с AI» отправляет перевод в Claude
+(`src/app/api/check/route.ts`), а тот оценивает смысл и грамматику и объясняет ошибки по-русски.
+Для неё нужен ключ: скопируйте `.env.example` в `.env.local` и укажите `ANTHROPIC_API_KEY`.
+Без ключа всё остальное работает, а перевод можно засчитать вручную.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Как добавить слова
 
-## Learn More
+Данные лежат в `src/lib/`: `verbs.ts`, `nouns.ts`, `adjectives.ts`, `words.ts` (наречия, предлоги, числа, фразы), `sentences.ts`.
+Словарь и режим «Слова» собирают всё автоматически (`dictionary.ts`).
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Уроки — в `src/lib/lessons/` (`writing.ts`, `grammar.ts`, `speech.ts`). Урок — это список блоков
+(`h`, `p`, `list`, `table`, `ex`, `tip`, `warn`) и мини-тест (`q`). В тексте работают `**жирный**` и `` `румынский` ``.
+Для глагола достаточно указать формы prezent, 3 л. ед.ч. имперфекта, причастие и 3 л. конъюнктива —
+остальные времена строятся автоматически.
