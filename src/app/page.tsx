@@ -17,14 +17,6 @@ const METRICS = [
   { value: LESSONS.length, label: "уроков" },
 ];
 
-/** Слова, парящие вокруг ленты. */
-const FLOATING = [
-  { word: "mulțumesc", ru: "спасибо", pos: "left-[6%] top-[14%]", delay: "0s" },
-  { word: "a fi", ru: "быть", pos: "right-[8%] top-[10%]", delay: "-2s" },
-  { word: "frumoasă", ru: "красивая", pos: "right-[4%] bottom-[22%]", delay: "-4s" },
-  { word: "mi-e dor", ru: "скучаю", pos: "left-[10%] bottom-[16%]", delay: "-1s" },
-];
-
 const TIPS = [
   "Кнопки `ă â î ș ț` под полем ввода вставляют буквы с диакритикой.",
   "Без «строгой проверки» ответ без диакритики засчитывается с предупреждением.",
@@ -43,8 +35,14 @@ export default function Home() {
   return (
     <div className="space-y-16 sm:space-y-20">
       {/* Hero */}
-      <section className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
-        <div className="animate-rise">
+      <section className="relative overflow-x-clip py-4 sm:py-10">
+        {/* Лента — просто фон: без рамки и подписей, приглушена и растворяется по краям. */}
+        <FlowRibbon
+          density={0.6}
+          speed={0.6}
+          className="pointer-events-none absolute -right-40 top-1/2 h-140 w-140 -translate-y-1/2 opacity-30 [mask-image:radial-gradient(closest-side,black_40%,transparent)] sm:-right-20 sm:h-170 sm:w-200 lg:opacity-55"
+        />
+        <div className="relative animate-rise">
           <div className="mono-label flex items-center gap-3 text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
             Тренажёр румынского
@@ -80,25 +78,6 @@ export default function Home() {
           </dl>
         </div>
 
-        <Panel
-          title="Визуализация"
-          index="00"
-          right={<span className="mono-label text-teal">live</span>}
-          bodyClassName="relative"
-          className="animate-rise [animation-delay:120ms]"
-        >
-          <FlowRibbon hud className="h-95 sm:h-115" />
-          {FLOATING.map((f) => (
-            <div
-              key={f.word}
-              style={{ animationDelay: f.delay }}
-              className={`pointer-events-none absolute hidden animate-float rounded-[3px] border border-line bg-surface/85 px-3 py-2 shadow-[0_12px_30px_-18px_rgb(17_19_23/0.45)] backdrop-blur sm:block ${f.pos}`}
-            >
-              <div className="text-sm font-medium text-ink">{f.word}</div>
-              <div className="mono-label text-[9px] text-muted">{f.ru}</div>
-            </div>
-          ))}
-        </Panel>
       </section>
 
       {/* Modes */}
