@@ -2,7 +2,8 @@
 
 import { ENTRIES, KIND_LABEL, roAnswersFor, ruAnswersFor, type Kind } from "@/lib/dictionary";
 import { pick } from "@/lib/text";
-import { Chips } from "../Chips";
+import { Chips, FieldLabel } from "../Chips";
+import { Panel } from "../ui/Panel";
 import { Drill, type Question } from "../Drill";
 import { useLocalStorage } from "../hooks";
 
@@ -53,13 +54,13 @@ export function VocabPractice() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-wrap gap-x-8 gap-y-3">
-        <div className="space-y-2">
-          <div className="text-sm font-medium text-stone-700">Слова</div>
+      <Panel title="Настройки" index="01" bodyClassName="flex flex-wrap gap-x-10 gap-y-5 p-5 sm:px-6">
+        <div>
+          <FieldLabel>Слова</FieldLabel>
           <Chips options={KINDS.map((k) => ({ id: k, label: KIND_LABEL[k] }))} selected={kinds} onChange={setKinds} />
         </div>
-        <div className="space-y-2">
-          <div className="text-sm font-medium text-stone-700">Направление</div>
+        <div>
+          <FieldLabel>Направление</FieldLabel>
           <Chips
             options={[
               { id: "ru-ro", label: "RU → RO" },
@@ -69,7 +70,7 @@ export function VocabPractice() {
             onChange={setDirs}
           />
         </div>
-      </section>
+      </Panel>
       <Drill key={`${kinds.join()}|${dirs.join()}`} mode="vocab" generate={generate} />
     </div>
   );

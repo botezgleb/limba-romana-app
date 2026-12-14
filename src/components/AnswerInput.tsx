@@ -16,9 +16,9 @@ type Props = {
 };
 
 const TONE = {
-  neutral: "border-stone-300 focus:border-blue-700",
-  good: "border-emerald-500 bg-emerald-50",
-  bad: "border-rose-400 bg-rose-50",
+  neutral: "border-line-strong bg-surface focus:border-accent focus:ring-4 focus:ring-accent/10",
+  good: "border-good bg-good-soft text-good",
+  bad: "border-bad bg-bad-soft text-bad",
 };
 
 export const AnswerInput = forwardRef<{ focus: () => void }, Props>(function AnswerInput(
@@ -33,8 +33,7 @@ export const AnswerInput = forwardRef<{ focus: () => void }, Props>(function Ans
     if (!node || disabled) return;
     const start = node.selectionStart ?? value.length;
     const end = node.selectionEnd ?? value.length;
-    const next = value.slice(0, start) + ch + value.slice(end);
-    onChange(next);
+    onChange(value.slice(0, start) + ch + value.slice(end));
     requestAnimationFrame(() => {
       node.focus();
       node.setSelectionRange(start + 1, start + 1);
@@ -51,6 +50,7 @@ export const AnswerInput = forwardRef<{ focus: () => void }, Props>(function Ans
     autoCorrect: "off",
     autoCapitalize: "off",
     spellCheck: false,
+    lang: "ro",
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),
     onKeyDown: (e: React.KeyboardEvent) => {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -58,14 +58,14 @@ export const AnswerInput = forwardRef<{ focus: () => void }, Props>(function Ans
         onEnter();
       }
     },
-    className: `w-full rounded-xl border-2 px-4 py-3 text-lg outline-none transition-colors disabled:opacity-80 ${TONE[tone]}`,
+    className: `w-full rounded-[3px] border px-5 py-4 text-xl tracking-tight text-ink outline-none transition placeholder:text-muted/70 disabled:cursor-default ${TONE[tone]}`,
   };
 
   return (
-    <div className="space-y-2">
-      {multiline ? <textarea rows={2} {...common} className={`${common.className} resize-none`} /> : <input type="text" {...common} />}
+    <div className="space-y-3">
+      {multiline ? <textarea rows={2} {...common} className={`${common.className} resize-none leading-snug`} /> : <input type="text" {...common} />}
       {diacritics && (
-        <div className="flex gap-1.5">
+        <div className="flex items-center gap-1.5">
           {LETTERS.map((l) => (
             <button
               key={l}
@@ -73,11 +73,12 @@ export const AnswerInput = forwardRef<{ focus: () => void }, Props>(function Ans
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => insert(l)}
-              className="h-9 w-9 rounded-lg border border-stone-300 bg-white text-lg font-medium hover:border-blue-700 hover:text-blue-800"
+              className="h-9 min-w-9 rounded-[3px] border border-line bg-surface px-2 font-mono text-base text-ink shadow-[0_2px_0_var(--color-line)] transition hover:-translate-y-px hover:border-accent hover:text-accent active:translate-y-px active:shadow-none"
             >
               {l}
             </button>
           ))}
+          <span className="mono-label ml-2 hidden text-[10px] text-muted sm:inline">диакритика</span>
         </div>
       )}
     </div>

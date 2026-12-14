@@ -16,7 +16,7 @@ function generate(): Question {
     label: `Согласуйте прилагательное · ${plural ? "мн.ч." : "ед.ч."}`,
     prompt: (
       <>
-        {nounForm} <span className="text-stone-400">___</span> <span className="text-blue-800">({adj.ms})</span>
+        {nounForm} <span className="text-line-strong">___</span> <span className="text-accent">({adj.ms})</span>
       </>
     ),
     hint: `${noun.ru} — ${adj.ru}`,

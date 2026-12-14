@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { pick } from "@/lib/text";
 import { PERSONS, TENSES, VERBS, acceptedForms, type TenseId } from "@/lib/verbs";
-import { Chips } from "../Chips";
+import { Chips, FieldLabel } from "../Chips";
+import { Panel } from "../ui/Panel";
 import { ConjTable } from "../FormTables";
 import { Drill, type Question } from "../Drill";
 import { useLocalStorage } from "../hooks";
@@ -26,7 +27,7 @@ export function VerbsPractice() {
       label: `${tense.ro} · ${tense.ru}`,
       prompt: (
         <>
-          <span className="text-blue-800">{PERSONS[p].ro.join(" / ")}</span> · a {verb.inf}
+          <span className="text-accent">{PERSONS[p].ro.join(" / ")}</span> · a {verb.inf}
         </>
       ),
       hint: `${PERSONS[p].ru} — ${verb.ru}`,
@@ -37,23 +38,23 @@ export function VerbsPractice() {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-3">
-        <div className="text-sm font-medium text-stone-700">Времена</div>
+      <Panel title="Настройки" index="01" bodyClassName="space-y-4 p-5 sm:px-6">
+        <FieldLabel>Времена</FieldLabel>
         <Chips
           options={TENSES.map((t) => ({ id: t.id, label: t.ro, title: `${t.ru}: ${t.example}` }))}
           selected={tenses}
           onChange={setTenses}
         />
-        <button onClick={() => setShowVerbs((s) => !s)} className="text-sm text-blue-800 hover:underline">
-          Глаголы: {verbs.length} из {VERBS.length} {showVerbs ? "▲" : "▼"}
+        <button onClick={() => setShowVerbs((s) => !s)} className="mono-label text-accent transition hover:text-ink">
+          Глаголы: {verbs.length} из {VERBS.length} {showVerbs ? "· скрыть" : "· выбрать"}
         </button>
         {showVerbs && (
-          <div className="space-y-2">
-            <div className="flex gap-3 text-sm">
-              <button className="text-stone-600 hover:underline" onClick={() => setVerbIds(VERBS.map((v) => v.inf))}>
+          <div>
+            <div className="flex gap-4">
+              <button className="mono-label text-muted transition hover:text-accent" onClick={() => setVerbIds(VERBS.map((v) => v.inf))}>
                 выбрать все
               </button>
-              <button className="text-stone-600 hover:underline" onClick={() => setVerbIds(VERBS.slice(0, 2).map((v) => v.inf))}>
+              <button className="mono-label text-muted transition hover:text-accent" onClick={() => setVerbIds(VERBS.slice(0, 2).map((v) => v.inf))}>
                 только a fi / a avea
               </button>
             </div>
@@ -64,7 +65,7 @@ export function VerbsPractice() {
             />
           </div>
         )}
-      </section>
+      </Panel>
       <Drill key={`${tenses.join()}|${verbs.map((v) => v.inf).join()}`} mode="verbs" generate={generate} />
     </div>
   );

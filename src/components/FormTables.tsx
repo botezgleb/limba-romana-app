@@ -19,9 +19,9 @@ export function ConjTable({ verb, tense, highlight }: { verb: Verb; tense: Tense
 export function VerbFullTable({ verb }: { verb: Verb }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-sm">
+      <table className="w-full min-w-160 text-sm">
         <thead>
-          <tr className="text-left text-stone-500">
+          <tr className="text-left text-muted">
             <th className="py-1 pr-3 font-normal" />
             {TENSES.map((t) => (
               <th key={t.id} className="py-1 pr-3 font-medium" title={t.ru}>
@@ -32,8 +32,8 @@ export function VerbFullTable({ verb }: { verb: Verb }) {
         </thead>
         <tbody>
           {PERSONS.map((p, i) => (
-            <tr key={i} className="border-t border-stone-100">
-              <td className="py-1 pr-3 text-stone-500">{p.ro.join("/")}</td>
+            <tr key={i} className="border-t border-line">
+              <td className="py-1 pr-3 text-muted">{p.ro.join("/")}</td>
               {TENSES.map((t) => (
                 <td key={t.id} className="py-1 pr-3">
                   {conjugate(verb, t.id, i)}
@@ -43,8 +43,8 @@ export function VerbFullTable({ verb }: { verb: Verb }) {
           ))}
         </tbody>
       </table>
-      <div className="mt-2 text-sm text-stone-500">
-        Причастие: <span className="text-stone-800">{verb.participle}</span>
+      <div className="mt-2 text-sm text-muted">
+        Причастие: <span className="text-ink">{verb.participle}</span>
       </div>
     </div>
   );

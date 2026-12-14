@@ -6,6 +6,8 @@ import { AnswerInput } from "./AnswerInput";
 import { Toggle } from "./Chips";
 import { StatsBar } from "./StatsBar";
 import { useLocalStorage, useStats } from "./hooks";
+import { Panel } from "./ui/Panel";
+import { btnGhost, btnPrimary } from "./ui/styles";
 
 export type Question = {
   key: string;
@@ -28,6 +30,7 @@ export function Drill({ mode, generate }: { mode: string; generate: () => Questi
   const [question, setQuestion] = useState<Question>(generate);
   const [input, setInput] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [round, setRound] = useState(1);
   const [strict, setStrict] = useLocalStorage("ro:strictDiacritics", false);
   const { stats, record, reset } = useStats(mode);
   const inputRef = useRef<{ focus: () => void }>(null);
@@ -47,6 +50,7 @@ export function Drill({ mode, generate }: { mode: string; generate: () => Questi
     setQuestion(q);
     setInput("");
     setFeedback(null);
+    setRound((r) => r + 1);
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
@@ -60,26 +64,31 @@ export function Drill({ mode, generate }: { mode: string; generate: () => Questi
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="text-xs font-semibold uppercase tracking-wider text-blue-800">{question.label}</div>
-        <div className="mt-3 text-2xl font-semibold text-stone-900 sm:text-3xl">{question.prompt}</div>
-        {question.hint && <div className="mt-1 text-stone-500">{question.hint}</div>}
+      <Panel title="Задание" index={`№ ${String(round).padStart(3, "0")}`} bodyClassName="p-6 sm:p-10">
+        <div key={question.key + round} className="animate-rise">
+          <div className="mono-label text-accent">{question.label}</div>
+          <div className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-ink sm:text-5xl" lang="ro">
+            {question.prompt}
+          </div>
+          {question.hint && <div className="mt-2 text-lg text-muted">{question.hint}</div>}
+        </div>
 
-        <div className="mt-6">
+        <div className="mt-8">
           {question.choices ? (
             <div className="flex flex-wrap gap-2">
               {question.choices.map((c) => {
                 const isAnswer = question.answers.includes(c.value);
                 const picked = feedback?.given === c.value;
-                let cls = "border-stone-300 bg-white hover:border-blue-700";
-                if (feedback && isAnswer) cls = "border-emerald-500 bg-emerald-50 text-emerald-900";
-                else if (feedback && picked) cls = "border-rose-400 bg-rose-50 text-rose-900";
+                let cls = "border-line-strong bg-surface text-ink hover:-translate-y-px hover:border-accent hover:text-accent";
+                if (feedback && isAnswer) cls = "border-good bg-good-soft text-good";
+                else if (feedback && picked) cls = "border-bad bg-bad-soft text-bad";
+                else if (feedback) cls = "border-line bg-surface text-muted";
                 return (
                   <button
                     key={c.value}
                     onClick={() => submit(c.value)}
                     disabled={!!feedback}
-                    className={`rounded-xl border-2 px-5 py-3 text-lg transition-colors ${cls}`}
+                    className={`rounded-[3px] border px-6 py-3.5 text-lg transition ${cls}`}
                   >
                     {c.label}
                   </button>
@@ -93,7 +102,7 @@ export function Drill({ mode, generate }: { mode: string; generate: () => Questi
               onChange={setInput}
               onEnter={() => submit(input)}
               disabled={!!feedback}
-              placeholder="Введите ответ и нажмите Enter"
+              placeholder="Ваш ответ…"
               tone={tone}
             />
           )}
@@ -101,50 +110,53 @@ export function Drill({ mode, generate }: { mode: string; generate: () => Questi
 
         {feedback && <FeedbackBox feedback={feedback} question={question} strict={strict} />}
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center gap-3">
           {feedback ? (
-            <button autoFocus onClick={next} className="rounded-xl bg-blue-800 px-5 py-2.5 font-medium text-white hover:bg-blue-900">
+            <button autoFocus onClick={next} className={btnPrimary}>
               Дальше →
             </button>
           ) : (
             <>
               {!question.choices && (
-                <button onClick={() => submit(input)} className="rounded-xl bg-blue-800 px-5 py-2.5 font-medium text-white hover:bg-blue-900">
+                <button onClick={() => submit(input)} className={btnPrimary}>
                   Проверить
                 </button>
               )}
-              <button onClick={skip} className="rounded-xl px-4 py-2.5 text-stone-600 hover:bg-stone-100">
+              <button onClick={skip} className={btnGhost}>
                 Не знаю
               </button>
             </>
           )}
-          <span className="ml-auto text-xs text-stone-400">Enter — проверить / дальше</span>
+          <span className="mono-label ml-auto hidden text-[10px] text-muted sm:inline">
+            <kbd className="rounded-[3px] border border-line bg-paper px-1.5 py-0.5 font-mono">Enter</kbd> проверить / дальше
+          </span>
         </div>
-      </div>
+      </Panel>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <StatsBar stats={stats} onReset={reset} />
-        <Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />
-      </div>
+      <StatsBar stats={stats} onReset={reset} right={<Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />} />
     </div>
   );
 }
 
-function FeedbackBox({ feedback, question, strict }: { feedback: Feedback; question: Question; strict: boolean }) {
+export function FeedbackBox({ feedback, question, strict }: { feedback: Feedback; question: Question; strict: boolean }) {
   const main = question.choices?.find((c) => c.value === question.answers[0])?.label ?? question.answers[0];
   return (
-    <div className={`mt-4 rounded-xl px-4 py-3 ${feedback.ok ? "bg-emerald-50 text-emerald-900" : "bg-rose-50 text-rose-900"}`}>
-      <div className="font-medium">
-        {feedback.result === "correct" && "Верно!"}
-        {feedback.result === "diacritics" && (strict ? "Почти: ошибка в диакритике." : "Верно, но проверь диакритику.")}
-        {feedback.result === "wrong" && (feedback.given ? "Неверно." : "Правильный ответ:")}
+    <div
+      className={`mt-6 animate-rise border-l-2 py-3 pl-5 pr-4 ${
+        feedback.ok ? "border-good bg-good-soft/60" : "border-bad bg-bad-soft/60"
+      }`}
+    >
+      <div className={`mono-label ${feedback.ok ? "text-good" : "text-bad"}`}>
+        {feedback.result === "correct" && "✓ Верно"}
+        {feedback.result === "diacritics" && (strict ? "≈ Ошибка в диакритике" : "✓ Верно — проверьте диакритику")}
+        {feedback.result === "wrong" && (feedback.given ? "✕ Неверно" : "→ Правильный ответ")}
       </div>
       {feedback.result !== "correct" && (
-        <div className="mt-1">
-          Ответ: <b>{main}</b>
+        <div className="mt-1.5 text-xl font-medium tracking-tight text-ink" lang="ro">
+          {main}
         </div>
       )}
-      {question.explain && <div className="mt-2 text-sm opacity-90">{question.explain}</div>}
+      {question.explain && <div className="mt-3 text-sm leading-relaxed text-ink-soft">{question.explain}</div>}
     </div>
   );
 }

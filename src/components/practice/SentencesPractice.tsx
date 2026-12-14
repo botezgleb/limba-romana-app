@@ -4,7 +4,9 @@ import { useRef, useState } from "react";
 import { SENTENCES, type Sentence } from "@/lib/sentences";
 import { checkAnswer, wordDiff, type CheckResult } from "@/lib/text";
 import { AnswerInput } from "../AnswerInput";
-import { Chips, Toggle } from "../Chips";
+import { Chips, FieldLabel, Toggle } from "../Chips";
+import { Corners, Panel } from "../ui/Panel";
+import { btnGhost, btnPrimary } from "../ui/styles";
 import { StatsBar } from "../StatsBar";
 import { useLocalStorage, useStats } from "../hooks";
 
@@ -23,9 +25,9 @@ export function SentencesPractice() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-wrap gap-x-8 gap-y-3">
-        <div className="space-y-2">
-          <div className="text-sm font-medium text-stone-700">Направление</div>
+      <Panel title="Настройки" index="01" bodyClassName="flex flex-wrap gap-x-10 gap-y-5 p-5 sm:px-6">
+        <div>
+          <FieldLabel>Направление</FieldLabel>
           <Chips
             options={[
               { id: "ru-ro", label: "RU → RO" },
@@ -35,11 +37,11 @@ export function SentencesPractice() {
             onChange={setDirs}
           />
         </div>
-        <div className="space-y-2">
-          <div className="text-sm font-medium text-stone-700">Уровень</div>
+        <div>
+          <FieldLabel>Уровень</FieldLabel>
           <Chips options={(["1", "2", "3"] as Level[]).map((l) => ({ id: l, label: LEVEL_LABEL[l] }))} selected={levels} onChange={setLevels} />
         </div>
-      </section>
+      </Panel>
       <SentenceDrill key={`${dirs.join()}|${levels.join()}`} pool={pool} dirs={dirs} />
     </div>
   );
@@ -56,6 +58,7 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
   const [task, setTask] = useState(() => makeTask(pool, dirs));
   const [input, setInput] = useState("");
   const [fb, setFb] = useState<Feedback | null>(null);
+  const [round, setRound] = useState(1);
   const [strict, setStrict] = useLocalStorage("ro:strictDiacritics", false);
   const { stats, record, reset } = useStats("sentences");
   const inputRef = useRef<{ focus: () => void }>(null);
@@ -76,6 +79,7 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
     setTask(makeTask(pool, dirs, task.s));
     setInput("");
     setFb(null);
+    setRound((r) => r + 1);
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
@@ -102,16 +106,28 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
   }
 
   const tone = !fb ? "neutral" : fb.ok ? "good" : "bad";
+  const secondary = "rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm text-ink-soft transition hover:border-accent hover:text-accent disabled:opacity-60";
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="text-xs font-semibold uppercase tracking-wider text-blue-800">
-          {task.dir === "ru-ro" ? "Переведите на румынский" : "Переведите на русский"} · {LEVEL_LABEL[String(task.s.level) as Level]}
+      <Panel title="Перевод" index={`№ ${String(round).padStart(3, "0")}`} bodyClassName="p-6 sm:p-10">
+        <div key={round} className="animate-rise">
+          <div className="mono-label flex items-center gap-2 text-accent">
+            {task.dir === "ru-ro" ? "RU → RO" : "RO → RU"}
+            <span className="text-line-strong">/</span>
+            <span className="text-muted">{LEVEL_LABEL[String(task.s.level) as Level]}</span>
+            <span className="flex gap-0.5">
+              {[1, 2, 3].map((l) => (
+                <span key={l} className={`h-1.5 w-3 rounded-full ${l <= task.s.level ? "bg-accent" : "bg-line"}`} />
+              ))}
+            </span>
+          </div>
+          <div className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-4xl" lang={task.dir === "ru-ro" ? "ru" : "ro"}>
+            {source}
+          </div>
         </div>
-        <div className="mt-3 text-2xl font-semibold text-stone-900 sm:text-3xl">{source}</div>
 
-        <div className="mt-6">
+        <div className="mt-8">
           <AnswerInput
             ref={inputRef}
             multiline
@@ -120,62 +136,64 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
             onEnter={check}
             disabled={!!fb}
             diacritics={task.dir === "ru-ro"}
-            placeholder="Ваш перевод… (Enter — проверить)"
+            placeholder="Ваш перевод…"
             tone={tone}
           />
         </div>
 
         {fb && (
-          <div className={`mt-4 space-y-2 rounded-xl px-4 py-3 ${fb.ok ? "bg-emerald-50 text-emerald-900" : "bg-rose-50 text-rose-900"}`}>
-            <div className="font-medium">
-              {fb.result === "correct" && "Верно!"}
-              {fb.result === "diacritics" && (strict ? "Почти: ошибка в диакритике." : "Верно, но проверь диакритику.")}
-              {fb.result === "wrong" && (input ? (fb.ok ? "Засчитано." : "Не совпадает с эталоном.") : "Вариант перевода:")}
+          <div className={`mt-6 animate-rise space-y-3 border-l-2 py-3 pl-5 pr-4 ${fb.ok ? "border-good bg-good-soft/60" : "border-bad bg-bad-soft/60"}`}>
+            <div className={`mono-label ${fb.ok ? "text-good" : "text-bad"}`}>
+              {fb.result === "correct" && "✓ Верно"}
+              {fb.result === "diacritics" && (strict ? "≈ Ошибка в диакритике" : "✓ Верно — проверьте диакритику")}
+              {fb.result === "wrong" && (input ? (fb.ok ? "✓ Засчитано" : "✕ Не совпадает с эталоном") : "→ Вариант перевода")}
             </div>
             {fb.result !== "correct" && input && <Diff input={input} answer={fb.match} />}
             {fb.result !== "correct" && (
-              <div>
-                Эталон: <b>{fb.match}</b>
-              </div>
+              <div className="text-xl font-medium tracking-tight text-ink">{fb.match}</div>
             )}
             {answers.length > 1 && (
-              <div className="text-sm opacity-75">Другие варианты: {answers.filter((a) => a !== fb.match).join(" · ")}</div>
+              <div className="text-sm text-ink-soft">
+                <span className="mono-label mr-2 text-[10px] text-muted">ещё</span>
+                {answers.filter((a) => a !== fb.match).join(" · ")}
+              </div>
             )}
-            {task.s.note && <div className="text-sm opacity-90">💡 {task.s.note}</div>}
+            {task.s.note && (
+              <div className="text-sm text-ink-soft">
+                <span className="mono-label mr-2 text-[10px] text-accent">правило</span>
+                {task.s.note}
+              </div>
+            )}
 
             {fb.ai && (
-              <div className="mt-2 rounded-lg bg-white/70 p-3 text-stone-800">
-                <div className="font-medium">
-                  AI:{" "}
-                  {fb.ai.verdict === "correct" ? "перевод правильный" : fb.ai.verdict === "minor" ? "в целом верно, есть мелкие ошибки" : "есть ошибки"}
+              <div className="relative mt-2 rounded-[3px] border border-line bg-surface p-4 text-ink">
+                <Corners />
+                <div className="mono-label flex items-center gap-2 text-accent">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  AI ·{" "}
+                  {fb.ai.verdict === "correct" ? "перевод правильный" : fb.ai.verdict === "minor" ? "мелкие ошибки" : "есть ошибки"}
                 </div>
-                <div className="mt-1 text-sm">{fb.ai.feedback}</div>
+                <div className="mt-2 text-sm leading-relaxed">{fb.ai.feedback}</div>
                 {fb.ai.verdict !== "correct" && fb.ai.corrected && (
-                  <div className="mt-1 text-sm">
-                    Исправленный вариант: <b>{fb.ai.corrected}</b>
+                  <div className="mt-2 text-sm">
+                    <span className="mono-label mr-2 text-[10px] text-muted">исправлено</span>
+                    <b>{fb.ai.corrected}</b>
                   </div>
                 )}
               </div>
             )}
-            {fb.aiError && <div className="text-sm">AI недоступен: {fb.aiError}</div>}
+            {fb.aiError && <div className="text-sm text-ink-soft">AI недоступен: {fb.aiError}</div>}
 
             {fb.result === "wrong" && input && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {!fb.ai && (
-                  <button
-                    onClick={askAi}
-                    disabled={fb.aiLoading}
-                    className="rounded-lg border border-current/30 bg-white px-3 py-1.5 text-sm text-stone-800 hover:bg-stone-50 disabled:opacity-60"
-                  >
-                    {fb.aiLoading ? "Проверяю…" : "✨ Проверить с AI"}
+                  <button onClick={askAi} disabled={fb.aiLoading} className={secondary}>
+                    {fb.aiLoading ? "Проверяю…" : "✦ Проверить с AI"}
                   </button>
                 )}
                 {!fb.ok && (
-                  <button
-                    onClick={() => setFb({ ...fb, ok: true })}
-                    className="rounded-lg border border-current/30 bg-white px-3 py-1.5 text-sm text-stone-800 hover:bg-stone-50"
-                  >
-                    Мой перевод тоже верный — засчитать
+                  <button onClick={() => setFb({ ...fb, ok: true })} className={secondary}>
+                    Мой перевод тоже верный
                   </button>
                 )}
               </div>
@@ -183,29 +201,28 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center gap-3">
           {fb ? (
-            <button autoFocus onClick={next} className="rounded-xl bg-blue-800 px-5 py-2.5 font-medium text-white hover:bg-blue-900">
+            <button autoFocus onClick={next} className={btnPrimary}>
               Дальше →
             </button>
           ) : (
             <>
-              <button onClick={check} className="rounded-xl bg-blue-800 px-5 py-2.5 font-medium text-white hover:bg-blue-900">
+              <button onClick={check} className={btnPrimary}>
                 Проверить
               </button>
-              <button onClick={giveUp} className="rounded-xl px-4 py-2.5 text-stone-600 hover:bg-stone-100">
+              <button onClick={giveUp} className={btnGhost}>
                 Показать ответ
               </button>
             </>
           )}
-          <span className="ml-auto text-xs text-stone-400">Shift+Enter — новая строка</span>
+          <span className="mono-label ml-auto hidden text-[10px] text-muted sm:inline">
+            <kbd className="rounded-[3px] border border-line bg-paper px-1.5 py-0.5 font-mono">Shift+Enter</kbd> новая строка
+          </span>
         </div>
-      </div>
+      </Panel>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <StatsBar stats={stats} onReset={reset} />
-        <Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />
-      </div>
+      <StatsBar stats={stats} onReset={reset} right={<Toggle checked={strict} onChange={setStrict} label="Строго проверять диакритику" />} />
     </div>
   );
 }
@@ -213,17 +230,17 @@ function SentenceDrill({ pool, dirs }: { pool: Sentence[]; dirs: Dir[] }) {
 function Diff({ input, answer }: { input: string; answer: string }) {
   const tokens = wordDiff(input, answer);
   return (
-    <div className="flex flex-wrap gap-1 text-base">
+    <div className="flex flex-wrap gap-1.5 font-mono text-sm">
       {tokens.map((t, i) => (
         <span
           key={i}
           title={{ same: "", close: "ошибка в диакритике", extra: "лишнее / неверное слово", missing: "пропущено" }[t.kind]}
           className={
             {
-              same: "text-stone-800",
-              close: "rounded bg-amber-100 px-1 text-amber-900",
-              extra: "rounded bg-rose-200 px-1 text-rose-900 line-through",
-              missing: "rounded bg-emerald-200 px-1 text-emerald-900",
+              same: "px-0.5 text-ink-soft",
+              close: "rounded-[3px] bg-warn-soft px-1.5 text-warn ring-1 ring-warn/25",
+              extra: "rounded-[3px] bg-bad/10 px-1.5 text-bad line-through decoration-bad/60",
+              missing: "rounded-[3px] bg-good/10 px-1.5 text-good ring-1 ring-good/25",
             }[t.kind]
           }
         >

@@ -2,8 +2,88 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Светлая «приборная» палитра: тёплая бумага, графит, кобальт + бирюза. */
+@theme {
+  --color-paper: #f4f3ee;
+  --color-surface: #ffffff;
+  --color-ink: #111317;
+  --color-ink-soft: #444952;
+  --color-muted: #878c94;
+  --color-line: #e4e2da;
+  --color-line-strong: #cfccc2;
+  --color-accent: #2f45ff;
+  --color-accent-soft: #eef0ff;
+  --color-teal: #00a896;
+  --color-good: #0b8f62;
+  --color-good-soft: #e6f5ee;
+  --color-bad: #d93a3f;
+  --color-bad-soft: #fcebeb;
+  --color-warn: #a86f00;
+  --color-warn-soft: #fbf3df;
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -10px, 0);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Моноширинная подпись: «ГЛАГОЛЫ  01». */
+@utility mono-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 :root {
   color-scheme: light;
+}
+
+body {
+  background-color: var(--color-paper);
+  /* точечная сетка + два мягких световых пятна */
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, rgb(47 69 255 / 0.07), transparent 70%),
+    radial-gradient(700px 420px at -5% 30%, rgb(0 168 150 / 0.06), transparent 70%),
+    radial-gradient(rgb(17 19 23 / 0.075) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    22px 22px;
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgb(47 69 255 / 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }

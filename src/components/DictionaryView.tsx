@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { ENTRIES, KIND_LABEL, type Entry, type Kind } from "@/lib/dictionary";
 import { normalize } from "@/lib/text";
 import { AdjTable, NounTable, VerbFullTable } from "./FormTables";
+import { pill } from "./ui/styles";
 
 type Filter = Kind | "all";
 const FILTERS: Filter[] = ["all", "nouns", "verbs", "adjectives", "other"];
@@ -33,7 +34,9 @@ export function DictionaryView() {
 
   return (
     <div className="space-y-5">
-      <div className="sticky top-14.25 z-5 -mx-4 space-y-3 bg-stone-50/95 px-4 pb-3 pt-1 backdrop-blur">
+      <div className="sticky top-14 z-10 -mx-4 space-y-3 border-b border-line bg-paper/85 px-4 pb-4 pt-3 backdrop-blur-md sm:-mx-6 sm:px-6">
+        <div className="relative">
+        <span className="mono-label pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted">Поиск</span>
         <input
           type="search"
           value={query}
@@ -41,32 +44,31 @@ export function DictionaryView() {
           placeholder="Поиск по-румынски или по-русски: casa, mănânc, дом…"
           autoComplete="off"
           spellCheck={false}
-          className="w-full rounded-xl border-2 border-stone-300 bg-white px-4 py-2.5 text-lg outline-none focus:border-blue-700"
+          className="w-full rounded-[3px] border border-line-strong bg-surface py-3 pl-24 pr-4 text-lg tracking-tight text-ink outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-4 focus:ring-accent/10"
         />
-        <div className="flex flex-wrap gap-2">
+        </div>
+        <div className="flex flex-wrap gap-1.5">
           {FILTERS.map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`rounded-full border px-3 py-1 text-sm transition-colors ${
-                filter === f ? "border-blue-800 bg-blue-800 text-white" : "border-stone-300 bg-white text-stone-700 hover:border-stone-500"
-              }`}
+              className={pill(filter === f)}
             >
-              {f === "all" ? "Все" : KIND_LABEL[f]} <span className="opacity-60">{COUNTS[f]}</span>
+              {f === "all" ? "Все" : KIND_LABEL[f]} <span className="opacity-50">{COUNTS[f]}</span>
             </button>
           ))}
         </div>
       </div>
 
       {groups.total === 0 ? (
-        <p className="py-10 text-center text-stone-500">Ничего не найдено</p>
+        <p className="py-10 text-center text-muted">Ничего не найдено</p>
       ) : (
         <>
-          {query && <p className="text-sm text-stone-500">Найдено: {groups.total}</p>}
+          {query && <p className="text-sm text-muted">Найдено: {groups.total}</p>}
           {groups.list.map(([letter, entries]) => (
             <section key={letter}>
-              <h2 className="mb-2 text-sm font-semibold text-blue-800">{letter}</h2>
-              <ul className="divide-y divide-stone-100 overflow-hidden rounded-xl border border-stone-200 bg-white">
+              <h2 className="mb-3 flex items-center gap-3"><span className="font-mono text-2xl font-light text-accent">{letter}</span><span className="h-px flex-1 bg-line" /><span className="mono-label text-[10px] text-muted">{entries.length}</span></h2>
+              <ul className="relative divide-y divide-line rounded-[3px] border border-line bg-surface/90">
                 {entries.map((e) => (
                   <li key={e.id}>
                     <EntryRow entry={e} />
@@ -86,14 +88,14 @@ function EntryRow({ entry: e }: { entry: Entry }) {
   const [open, setOpen] = useState(false);
   return (
     <details className="group" onToggle={(ev) => setOpen(ev.currentTarget.open)}>
-      <summary className="flex cursor-pointer list-none items-baseline gap-3 px-4 py-2.5 hover:bg-stone-50 [&::-webkit-details-marker]:hidden">
-        <span className="font-semibold text-stone-900">{e.ro}</span>
-        <span className="text-stone-600">{e.ru}</span>
-        <span className="ml-auto shrink-0 text-xs text-stone-400">{e.tag}</span>
-        <span className="shrink-0 text-xs text-stone-400 transition-transform group-open:rotate-90">▶</span>
+      <summary className="flex cursor-pointer list-none items-baseline gap-3 px-5 py-3 transition hover:bg-accent-soft/50 [&::-webkit-details-marker]:hidden">
+        <span lang="ro" className="font-medium tracking-tight text-ink">{e.ro}</span>
+        <span className="text-ink-soft">{e.ru}</span>
+        <span className="mono-label ml-auto shrink-0 text-[10px] text-muted">{e.tag}</span>
+        <span className="shrink-0 text-xs text-muted transition-transform group-open:rotate-90 group-open:text-accent">›</span>
       </summary>
       {open && (
-        <div className="border-t border-stone-100 bg-stone-50/60 px-4 py-3 text-stone-800">
+        <div className="border-t border-line bg-paper/70 px-5 py-4 text-sm text-ink">
           {e.kind === "nouns" && <NounTable noun={e.noun} />}
           {e.kind === "verbs" && <VerbFullTable verb={e.verb} />}
           {e.kind === "adjectives" && <AdjTable adj={e.adj} />}

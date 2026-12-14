@@ -2,7 +2,8 @@
 
 import { NOUNS, NOUN_TASKS, nounForm, type NounTaskId } from "@/lib/nouns";
 import { pick } from "@/lib/text";
-import { Chips } from "../Chips";
+import { Chips, FieldLabel } from "../Chips";
+import { Panel } from "../ui/Panel";
 import { NounTable } from "../FormTables";
 import { Drill, type Question } from "../Drill";
 import { useLocalStorage } from "../hooks";
@@ -38,10 +39,10 @@ export function NounsPractice() {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-3">
-        <div className="text-sm font-medium text-stone-700">Что тренируем</div>
+      <Panel title="Настройки" index="01" bodyClassName="space-y-4 p-5 sm:px-6">
+        <FieldLabel>Что тренируем</FieldLabel>
         <Chips options={NOUN_TASKS.map((t) => ({ id: t.id, label: t.label, title: t.hint }))} selected={tasks} onChange={setTasks} />
-      </section>
+      </Panel>
       <Drill key={tasks.join()} mode="nouns" generate={generate} />
     </div>
   );

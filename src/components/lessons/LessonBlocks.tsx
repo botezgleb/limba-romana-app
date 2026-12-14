@@ -6,13 +6,16 @@ export function headingId(i: number) {
 }
 
 export function LessonBlocks({ blocks }: { blocks: Block[] }) {
+  let section = 0;
   return (
-    <div className="space-y-4 leading-relaxed text-stone-800">
+    <div className="space-y-5 text-[17px] leading-relaxed text-ink-soft">
       {blocks.map((b, i) => {
         switch (b.type) {
           case "h":
+            section++;
             return (
-              <h2 key={i} id={headingId(i)} className="scroll-mt-20 pt-4 text-xl font-semibold text-stone-900">
+              <h2 key={i} id={headingId(i)} className="flex scroll-mt-24 items-baseline gap-3 pt-6 text-2xl font-semibold tracking-tight text-ink">
+                <span className="mono-label text-accent">{String(section).padStart(2, "0")}</span>
                 {b.text}
               </h2>
             );
@@ -24,7 +27,7 @@ export function LessonBlocks({ blocks }: { blocks: Block[] }) {
             );
           case "list":
             return (
-              <ul key={i} className="list-disc space-y-1.5 pl-5 marker:text-stone-400">
+              <ul key={i} className="list-disc space-y-1.5 pl-5 marker:text-muted">
                 {b.items.map((it, j) => (
                   <li key={j}>
                     <RichText text={it} />
@@ -34,13 +37,13 @@ export function LessonBlocks({ blocks }: { blocks: Block[] }) {
             );
           case "table":
             return (
-              <div key={i} className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+              <div key={i} className="overflow-x-auto rounded-[3px] border border-line bg-surface text-[15px]">
                 <table className="w-full text-sm">
                   {b.head.some(Boolean) && (
-                    <thead className="bg-stone-50 text-left text-stone-600">
+                    <thead className="border-b border-line bg-paper text-left">
                       <tr>
                         {b.head.map((c, j) => (
-                          <th key={j} className="px-3 py-2 font-medium">
+                          <th key={j} className="mono-label px-4 py-2.5 font-normal text-muted">
                             {c}
                           </th>
                         ))}
@@ -49,9 +52,9 @@ export function LessonBlocks({ blocks }: { blocks: Block[] }) {
                   )}
                   <tbody>
                     {b.rows.map((row, j) => (
-                      <tr key={j} className="border-t border-stone-100 first:border-t-0">
+                      <tr key={j} className="border-t border-line first:border-t-0">
                         {row.map((c, k) => (
-                          <td key={k} className="px-3 py-2 align-top">
+                          <td key={k} className="px-4 py-2.5 align-top text-ink">
                             <RichText text={c} />
                           </td>
                         ))}
@@ -63,27 +66,29 @@ export function LessonBlocks({ blocks }: { blocks: Block[] }) {
             );
           case "examples":
             return (
-              <div key={i} className="divide-y divide-stone-100 rounded-xl border border-stone-200 bg-white">
+              <div key={i} className="divide-y divide-line rounded-[3px] border border-line bg-surface">
                 {b.items.map(([ro, ru], j) => (
-                  <div key={j} className="flex flex-col gap-0.5 px-4 py-2 sm:flex-row sm:gap-4">
-                    <span lang="ro" className="font-medium text-blue-900 sm:w-1/2">
+                  <div key={j} className="flex flex-col gap-0.5 px-4 py-2.5 text-[15px] sm:flex-row sm:gap-4">
+                    <span lang="ro" className="font-medium text-ink sm:w-1/2">
                       {ro}
                     </span>
-                    <span className="text-stone-600">{ru}</span>
+                    <span className="text-ink-soft">{ru}</span>
                   </div>
                 ))}
               </div>
             );
           case "tip":
             return (
-              <div key={i} className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-950">
-                💡 <RichText text={b.text} />
+              <div key={i} className="border-l-2 border-accent bg-accent-soft/70 py-3 pl-5 pr-4 text-[15px] text-ink">
+                <div className="mono-label mb-1 text-[10px] text-accent">Совет</div>
+                <RichText text={b.text} />
               </div>
             );
           case "warn":
             return (
-              <div key={i} className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-rose-950">
-                ⚠️ <RichText text={b.text} />
+              <div key={i} className="border-l-2 border-bad bg-bad-soft/70 py-3 pl-5 pr-4 text-[15px] text-ink">
+                <div className="mono-label mb-1 text-[10px] text-bad">Внимание</div>
+                <RichText text={b.text} />
               </div>
             );
         }

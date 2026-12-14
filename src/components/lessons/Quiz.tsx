@@ -23,26 +23,29 @@ export function Quiz({ questions: source }: { questions: QuizQuestion[] }) {
   const correct = picked.filter((x, i) => x === questions[i].answer).length;
 
   return (
-    <div className="space-y-4">
+    <div className="divide-y divide-line">
       {questions.map((qq, i) => {
         const choice = picked[i];
         return (
-          <div key={i} className="rounded-xl border border-stone-200 bg-white p-4">
-            <div className="font-medium text-stone-900">
-              {i + 1}. <RichText text={qq.q} />
+          <div key={i} className="py-5 first:pt-0">
+            <div className="flex gap-3 font-medium text-ink">
+              <span className="mono-label pt-1 text-accent">{String(i + 1).padStart(2, "0")}</span>
+              <span>
+                <RichText text={qq.q} />
+              </span>
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2 pl-8">
               {qq.options.map((opt, j) => {
-                let cls = "border-stone-300 bg-white hover:border-blue-700";
-                if (choice !== null && j === qq.answer) cls = "border-emerald-500 bg-emerald-50 text-emerald-900";
-                else if (choice === j) cls = "border-rose-400 bg-rose-50 text-rose-900";
-                else if (choice !== null) cls = "border-stone-200 bg-white opacity-60";
+                let cls = "border-line-strong bg-surface hover:-translate-y-px hover:border-accent";
+                if (choice !== null && j === qq.answer) cls = "border-good bg-good-soft text-good";
+                else if (choice === j) cls = "border-bad bg-bad-soft text-bad";
+                else if (choice !== null) cls = "border-line bg-surface opacity-60";
                 return (
                   <button
                     key={j}
                     disabled={choice !== null}
                     onClick={() => setPicked((p) => p.map((x, k) => (k === i ? j : x)))}
-                    className={`rounded-lg border-2 px-3 py-1.5 text-left transition-colors ${cls}`}
+                    className={`rounded-[3px] border px-3.5 py-2 text-left text-[15px] transition ${cls}`}
                   >
                     <RichText text={opt} />
                   </button>
@@ -50,7 +53,7 @@ export function Quiz({ questions: source }: { questions: QuizQuestion[] }) {
               })}
             </div>
             {choice !== null && (
-              <div className={`mt-3 text-sm ${choice === qq.answer ? "text-emerald-800" : "text-rose-800"}`}>
+              <div className={`mt-3 pl-8 text-sm ${choice === qq.answer ? "text-good" : "text-bad"}`}>
                 {choice === qq.answer ? "Верно!" : "Неверно."} {qq.explain && <RichText text={qq.explain} />}
               </div>
             )}
@@ -58,12 +61,12 @@ export function Quiz({ questions: source }: { questions: QuizQuestion[] }) {
         );
       })}
       {answered === questions.length && (
-        <div className="flex items-center gap-4 rounded-xl bg-blue-50 px-4 py-3 text-blue-950">
+        <div className="mt-2 flex items-center gap-4 border-l-2 border-accent bg-accent-soft/70 px-4 py-3 text-ink">
           <span>
             Результат: <b>{correct}</b> из {questions.length}
             {correct === questions.length ? " — отлично! 🎉" : ""}
           </span>
-          <button onClick={() => setPicked(questions.map(() => null))} className="ml-auto text-sm underline-offset-2 hover:underline">
+          <button onClick={() => setPicked(questions.map(() => null))} className="mono-label ml-auto text-accent transition hover:text-ink">
             Пройти ещё раз
           </button>
         </div>
