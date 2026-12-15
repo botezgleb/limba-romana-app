@@ -8,8 +8,10 @@ import { useEffect, useRef } from "react";
  * Останавливается вне экрана, в фоновой вкладке и при prefers-reduced-motion.
  */
 
-const ACCENT = [47, 69, 255];
-const TEAL = [0, 168, 150];
+const PALETTE = {
+  light: { accent: [47, 69, 255], teal: [0, 168, 150] },
+  dark: { accent: [133, 146, 255], teal: [47, 203, 184] },
+};
 const COLOR_STEPS = 12;
 const ALPHAS = [0.14, 0.26, 0.42, 0.62, 0.9];
 const SIZES = [1.0, 1.15, 1.35, 1.6, 1.9];
@@ -46,13 +48,20 @@ export function FlowRibbon({ className = "", density = 1, hud = false, speed = 1
 
     // Заранее готовим палитру (цвет × прозрачность) и буферы под каждую кисть.
     const styles: string[] = [];
-    for (let c = 0; c < COLOR_STEPS; c++) {
-      const m = c / (COLOR_STEPS - 1);
-      const r = Math.round(ACCENT[0] + (TEAL[0] - ACCENT[0]) * m);
-      const g = Math.round(ACCENT[1] + (TEAL[1] - ACCENT[1]) * m);
-      const b = Math.round(ACCENT[2] + (TEAL[2] - ACCENT[2]) * m);
-      for (const a of ALPHAS) styles.push(`rgba(${r},${g},${b},${a})`);
-    }
+    let dustStyle = "";
+    const paint = () => {
+      const { accent, teal } = PALETTE[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
+      styles.length = 0;
+      dustStyle = `rgba(${accent.join(",")},0.16)`;
+      for (let c = 0; c < COLOR_STEPS; c++) {
+        const m = c / (COLOR_STEPS - 1);
+        const r = Math.round(accent[0] + (teal[0] - accent[0]) * m);
+        const g = Math.round(accent[1] + (teal[1] - accent[1]) * m);
+        const b = Math.round(accent[2] + (teal[2] - accent[2]) * m);
+        for (const a of ALPHAS) styles.push(`rgba(${r},${g},${b},${a})`);
+      }
+    };
+    paint();
     const buckets = styles.map(() => new Float32Array(total * 2));
     const counts = new Int32Array(styles.length);
 
@@ -164,7 +173,7 @@ export function FlowRibbon({ className = "", density = 1, hud = false, speed = 1
       ctx.clearRect(0, 0, w, h);
 
       // пыль вокруг
-      ctx.fillStyle = "rgba(47,69,255,0.16)";
+      ctx.fillStyle = dustStyle;
       for (let i = 0; i < DUST; i++) {
         const o = i * 4;
         const drift = Math.sin(t * 0.35 + dust[o + 3]) * 0.12;
@@ -237,6 +246,13 @@ export function FlowRibbon({ className = "", density = 1, hud = false, speed = 1
     };
     const onVisibility = () => (document.hidden ? stop() : start());
 
+    // Смена темы: перекрашиваем палитру; если анимация стоит — рисуем кадр сами.
+    const themeObserver = new MutationObserver(() => {
+      paint();
+      if (!running) draw(reduced ? 4000 : performance.now());
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
     const io = new IntersectionObserver(([entry]) => {
@@ -252,6 +268,7 @@ export function FlowRibbon({ className = "", density = 1, hud = false, speed = 1
 
     return () => {
       stop();
+      themeObserver.disconnect();
       ro.disconnect();
       io.disconnect();
       window.removeEventListener("pointermove", onPointer);

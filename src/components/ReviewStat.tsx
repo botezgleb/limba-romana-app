@@ -30,7 +30,7 @@ export function ReviewBadge() {
   return (
     <span
       title={`${s.due} пора повторить, ${s.mistakes} в ошибках`}
-      className={`ml-1.5 inline-grid min-w-4 place-items-center rounded-full px-1 text-[9px] leading-4 tracking-normal text-white ${s.mistakes ? "bg-bad" : "bg-accent"}`}
+      className={`ml-1.5 inline-grid min-w-4 place-items-center rounded-full px-1 text-[9px] leading-4 tracking-normal text-paper ${s.mistakes ? "bg-bad" : "bg-accent"}`}
     >
       {s.pending > 99 ? "99+" : s.pending}
     </span>

@@ -52,7 +52,7 @@ export default function Home() {
           </div>
           <h1 className="mt-6 text-5xl font-semibold leading-[0.95] tracking-[-0.045em] text-ink sm:text-7xl">
             Limba{" "}
-            <span className="bg-linear-to-r from-accent via-[#4a5bff] to-teal bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-accent via-[#4a5bff] dark:via-[#6f9dff] to-teal bg-clip-text text-transparent">
               română
             </span>
             <br />
@@ -107,7 +107,7 @@ export default function Home() {
             >
               <Corners className="border-line-strong transition group-hover:border-accent" />
               <div className="flex items-start justify-between">
-                <span className="grid h-10 w-10 place-items-center rounded-[3px] border border-line bg-paper font-mono text-xs font-medium text-accent transition group-hover:border-accent group-hover:bg-accent group-hover:text-white">
+                <span className="grid h-10 w-10 place-items-center rounded-[3px] border border-line bg-paper font-mono text-xs font-medium text-accent transition group-hover:border-accent group-hover:bg-accent group-hover:text-paper">
                   {m.code}
                 </span>
                 <span className="mono-label text-muted">

@@ -124,7 +124,7 @@ export function SpeakButton({ text, className = "", label }: { text: string; cla
         speak(text);
       }}
       className={`inline-grid shrink-0 place-items-center rounded-full align-middle transition ${
-        active ? "bg-accent text-white" : "text-muted hover:bg-accent-soft hover:text-accent"
+        active ? "bg-accent text-paper" : "text-muted hover:bg-accent-soft hover:text-accent"
       } ${label ? "gap-1.5 px-2.5 py-1 [grid-auto-flow:column]" : "h-[1.75em] w-[1.75em]"} ${className}`}
     >
       <SpeakerIcon active={active} />

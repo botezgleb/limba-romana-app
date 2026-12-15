@@ -27,7 +27,7 @@ type Props = {
 
 export function Panel({ title, index, right, icon, children, className = "", bodyClassName = "p-5 sm:p-6" }: Props) {
   return (
-    <section className={`relative rounded-[3px] border border-line bg-surface/90 shadow-[0_1px_0_rgb(255_255_255)_inset,0_20px_40px_-28px_rgb(17_19_23/0.25)] backdrop-blur-sm ${className}`}>
+    <section className={`relative rounded-[3px] border border-line bg-surface/90 shadow-[0_1px_0_var(--panel-edge)_inset,0_20px_40px_-28px_rgb(17_19_23/0.25)] backdrop-blur-sm ${className}`}>
       <Corners />
       {(title || index || right) && (
         <header className="flex items-center gap-2.5 border-b border-line px-5 py-3 sm:px-6">

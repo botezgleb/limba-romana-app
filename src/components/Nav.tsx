@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { MODES } from "@/lib/modes";
 import { ReviewBadge } from "./ReviewStat";
+import { ThemeToggle } from "./ThemeToggle";
 
 function subscribeMinute(cb: () => void) {
   const id = setInterval(cb, 15_000);
@@ -67,6 +68,7 @@ export function Nav() {
         </nav>
 
         <RoClock />
+        <ThemeToggle />
       </div>
     </header>
   );

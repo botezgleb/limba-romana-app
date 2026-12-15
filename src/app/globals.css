@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
@@ -59,15 +61,45 @@
 
 :root {
   color-scheme: light;
+  --panel-edge: #ffffff;
+  --glow-accent: rgb(47 69 255 / 0.07);
+  --glow-teal: rgb(0 168 150 / 0.06);
+  --grid-dot: rgb(17 19 23 / 0.075);
+}
+
+/* Тёмная палитра: графит вместо бумаги, те же кобальт и бирюза, но светлее. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0e1014;
+  --color-surface: #16191f;
+  --color-ink: #eceae4;
+  --color-ink-soft: #b4b8c0;
+  --color-muted: #858b96;
+  --color-line: #272b33;
+  --color-line-strong: #3d434e;
+  --color-accent: #8592ff;
+  --color-accent-soft: #1e2344;
+  --color-teal: #2fcbb8;
+  --color-good: #43c993;
+  --color-good-soft: #12291f;
+  --color-bad: #ff7b7f;
+  --color-bad-soft: #341a1d;
+  --color-warn: #e2ad48;
+  --color-warn-soft: #2d2413;
+
+  --panel-edge: rgb(255 255 255 / 0.04);
+  --glow-accent: rgb(90 108 255 / 0.13);
+  --glow-teal: rgb(0 190 170 / 0.07);
+  --grid-dot: rgb(255 255 255 / 0.055);
 }
 
 body {
   background-color: var(--color-paper);
   /* точечная сетка + два мягких световых пятна */
   background-image:
-    radial-gradient(900px 500px at 85% -10%, rgb(47 69 255 / 0.07), transparent 70%),
-    radial-gradient(700px 420px at -5% 30%, rgb(0 168 150 / 0.06), transparent 70%),
-    radial-gradient(rgb(17 19 23 / 0.075) 1px, transparent 1px);
+    radial-gradient(900px 500px at 85% -10%, var(--glow-accent), transparent 70%),
+    radial-gradient(700px 420px at -5% 30%, var(--glow-teal), transparent 70%),
+    radial-gradient(var(--grid-dot) 1px, transparent 1px);
   background-size:
     auto,
     auto,
@@ -76,7 +108,7 @@ body {
 }
 
 ::selection {
-  background: rgb(47 69 255 / 0.18);
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
