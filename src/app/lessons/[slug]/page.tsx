@@ -33,7 +33,7 @@ export default async function LessonPage(props: PageProps<"/lessons/[slug]">) {
         <FlowRibbon
           density={0.3}
           speed={0.7}
-          className="pointer-events-none absolute -right-10 -top-16 hidden h-64 w-105 opacity-80 [mask-image:radial-gradient(closest-side,black,transparent)] md:block"
+          className="pointer-events-none absolute -right-6 -top-16 xl:-right-10 hidden h-64 w-105 opacity-80 [mask-image:radial-gradient(closest-side,black,transparent)] md:block"
         />
         <div className="relative max-w-2xl">
           <Link href="/lessons" className="mono-label text-muted transition hover:text-accent">

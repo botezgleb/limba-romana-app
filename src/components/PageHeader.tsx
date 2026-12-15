@@ -9,7 +9,7 @@ export function PageHeader({ href }: { href: string }) {
       <FlowRibbon
         density={0.3}
         speed={0.8}
-        className="pointer-events-none absolute -right-10 -top-16 hidden h-64 w-105 opacity-80 [mask-image:radial-gradient(closest-side,black,transparent)] md:block"
+        className="pointer-events-none absolute -right-6 -top-16 xl:-right-10 hidden h-64 w-105 opacity-80 [mask-image:radial-gradient(closest-side,black,transparent)] md:block"
       />
       <div className="relative max-w-2xl">
         <div className="mono-label flex items-center gap-3 text-muted">

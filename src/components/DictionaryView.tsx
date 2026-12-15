@@ -90,9 +90,14 @@ function EntryRow({ entry: e }: { entry: Entry }) {
   return (
     <details className="group" onToggle={(ev) => setOpen(ev.currentTarget.open)}>
       <summary className="flex cursor-pointer list-none items-baseline gap-3 px-5 py-3 transition hover:bg-accent-soft/50 [&::-webkit-details-marker]:hidden">
-        <span lang="ro" className="font-medium tracking-tight text-ink">{e.ro}</span>
-        <SpeakButton text={e.ro} className="-my-1 self-center text-sm" />
-        <span className="text-ink-soft">{e.ru}</span>
+        {/* На телефоне перевод уходит под слово, с sm — всё в одну строку. */}
+        <div className="min-w-0 flex-1 sm:contents">
+          <div className="flex items-baseline gap-2 sm:contents">
+            <span lang="ro" className="min-w-0 font-medium tracking-tight text-ink wrap-anywhere sm:wrap-normal">{e.ro}</span>
+            <SpeakButton text={e.ro} className="-my-1 self-center text-sm" />
+          </div>
+          <span className="block text-ink-soft wrap-anywhere sm:wrap-normal">{e.ru}</span>
+        </div>
         <span className="mono-label ml-auto shrink-0 text-[10px] text-muted">{e.tag}</span>
         <span className="shrink-0 text-xs text-muted transition-transform group-open:rotate-90 group-open:text-accent">›</span>
       </summary>
